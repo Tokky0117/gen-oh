@@ -30,7 +30,7 @@ def build(source, dest, is_test):
     for filename in FILES:
         shutil.copyfile(source / filename, dest / filename)
     manifest = json.loads((dest / "manifest.webmanifest").read_text(encoding="utf-8"))
-    manifest.update(id="./index.html", start_url="./index.html", scope="./",
+    manifest.update(id="/gen-oh/test/index.html" if is_test else "/gen-oh/index.html", start_url="./index.html", scope="./",
                     name="幻王 TEST" if is_test else "幻王",
                     short_name="幻王 TEST" if is_test else "幻王")
     (dest / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
@@ -39,7 +39,7 @@ def build(source, dest, is_test):
     label = "幻王 TEST" if is_test else "幻王"
     html = html.replace("<title>幻王 | 対局ラボ</title>", "<title>"+label+" | 対局ラボ</title>")
     html = html.replace("<h1>幻王</h1>", "<h1>"+label+"</h1>")
-    html = html.replace("<small>CPU対戦プロトタイプ</small>", "<small>"+("試作環境 / develop" if is_test else "本番環境 / main（初期版）")+"</small>")
+    html = html.replace("<small>CPU対戦プロトタイプ</small>", "<small>"+("試作環境 / develop" if is_test else "本番環境 / main")+"</small>")
     html = html.replace("a.download='gen-oh-'", "a.download='"+("gen-oh-test-" if is_test else "gen-oh-release-")+"'")
     page.write_text(html, encoding="utf-8")
     if is_test:
@@ -69,6 +69,12 @@ self.addEventListener('fetch',e=>{
 
 if public.exists():
     raise SystemExit("Output directory must not exist")
-build(stable, public, False)
+if (stable / "release-ready").is_file():
+    build(stable, public, False)
+else:
+    public.mkdir(parents=True)
+    (public / "index.html").write_text("""<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>幻王 | 本番環境</title><body style="font-family:system-ui;background:#f4f1e8;color:#172a2b;padding:2rem"><h1>幻王</h1><p>本番環境：正式版の公開前です。</p><p><a href="./test/">幻王 TEST（試作環境）へ</a></p><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body></html>""", encoding="utf-8")
+    # Retire any previous root prototype worker without touching TEST caches.
+    (public / "sw.js").write_text("""self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k==='gen-oh-lab-v021'||k.startsWith('gen-oh-release-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()).then(()=>self.registration.unregister())));""", encoding="utf-8")
 build(preview, public / "test", True)
 (public / ".nojekyll").touch()
