@@ -1,0 +1,32 @@
+name: CPU evaluator compatibility
+on:
+  push:
+    branches: [develop]
+    paths: ['research/**', 'index.html', '.github/workflows/cpu-eval.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download upstream engine (pinned release)
+        run: |
+          curl --fail --location --retry 2 -o /tmp/fairy-stockfish https://github.com/fairy-stockfish/Fairy-Stockfish/releases/download/fairy_sf_14/fairy-stockfish-largeboard_x86-64
+          chmod +x /tmp/fairy-stockfish
+      - name: Extract real prototype positions
+        run: node research/fixtures.cjs /tmp/fixtures.json
+      - name: Run external evaluator
+        run: python3 research/fairy_eval.py /tmp/fairy-stockfish /tmp/fixtures.json /tmp/eval-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cpu-eval-report
+          path: |
+            /tmp/fixtures.json
+            /tmp/eval-report.json
+          if-no-files-found: warn
