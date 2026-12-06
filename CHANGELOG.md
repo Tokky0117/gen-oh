@@ -197,3 +197,9 @@
 - 参考: PyChessの browserSearchBackend.ts / analysisPracticeEngine.ts（https://github.com/pychess/pychess-variants/tree/master/client/analysis）は最終着手とinfoの分離、棋譜付きposition、readyバリアを使用。コードの転載ではなく方式を参照。固定上流ucioption.cppでSkill Level=20、UCI_LimitStrength=falseの既定を確認し明示設定。
 - bestmoveを唯一の最終着手として検証し、対応する実測評価を候補先頭へ。完全一致がない場合に別の手へ置換しない。選択手の正確な評価がない場合はその手だけを再評価。違法・欠落bestmoveは停止。通常将棋は初期SFEN＋棋譜で送信、searchmoves制限なし、対局中のusinewgameリセットなし。幻王の分岐探索は従来通り。NNUE/探索深さ/ハッシュは据置。合成USI不一致・境界評価・違法手の回帰試験、複数手のエンジン棋譜再生SFENとUI局面照合を追加。新CI未確認。棋力問題の解消は未実測、実戦棋譜による同一局面比較・完全対局が残る。
 - D23の配布ゲート維持。main・旧自作AI・調整ツール変更なし。
+
+## 2026-12-06 D24 公開ワークフローの競合修正
+- ユーザーは、mainのゲーム本体を変更せず、公開ワークフローのみ修正して調整ツール更新による統合版上書きを防ぐ提案に「了解。進めて」と承認。今回の承認は .github/workflows/pages.yml の同期のみ。本番ゲームの反映承認ではない。
+- 原因: transform-toolの検証成功47625902523を受け、既定ブランチmainの旧workflow_runが実行され、公開CI 47625916485が旧試作を配信した。直前の統合版修正公開47625501762は成功済み。develop公開47625858036は独立ツール検証で初回失敗したが再実行（attempt 2）は成功。mainは当時 cda6025b8981d0752246ac40400d3706e8e6dbc7 のまま。
+- 両ブランチのpages.ymlを同一内容に統一し、main/ develop push・成功したtransform-tool workflow_run・手動実行のすべてで同じ公開処理を使用。rootはmain、testはdevelop、toolsはtransform-toolから生成。D23承認ファイルの欠落・不一致はビルド停止（旧版への暗黙フォールバックを禁止）。Ubuntu 24.04、固定上流再コンパイル、GPLソース同梱、Chromium/WebKit試験、実物ハッシュ照合、ルート・調整ツール保護を維持。
+- mainへの変更対象は上記YAML一件のみ。今後公開ワークフローを更新する場合も両ブランチの同期を要する（main変更は別途承認）。今回のCI再公開結果・実機動作は未確認。

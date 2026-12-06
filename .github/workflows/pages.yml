@@ -1,4 +1,7 @@
 name: Publish GEN-OH
+# Keep this workflow identical on main and develop. The default-branch
+# workflow_run event also publishes the tested integrated preview, never the
+# old prototype. Production assets still come exclusively from main.
 on:
   push:
     branches: [main, develop]
@@ -65,12 +68,10 @@ jobs:
       - name: Detect authorized integrated edition
         id: integrated
         run: |
-          if test -f preview/research/wasm/integrated-release-approval.json; then
-            node -e "const a=require('./preview/research/wasm/integrated-release-approval.json');require('node:assert/strict').ok(a.approved&&a.decision==='D23'&&a.branch==='develop'&&a.license==='GPL-3.0-only'&&!a.mainApproved)"
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-          fi
+          # D23: never silently replace the integrated preview with the legacy build.
+          test -f preview/research/wasm/integrated-release-approval.json
+          node -e "const a=require('./preview/research/wasm/integrated-release-approval.json');require('node:assert/strict').ok(a.approved&&a.decision==='D23'&&a.branch==='develop'&&a.license==='GPL-3.0-only'&&!a.mainApproved)"
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         if: steps.integrated.outputs.enabled == 'true'
         with:
