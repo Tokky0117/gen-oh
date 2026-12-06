@@ -18,8 +18,10 @@ async function run(browserType,origin,name){
   const directContext=await browser.newContext({viewport:{width:390,height:844}});
   try{
    const direct=await directContext.newPage();
+   const startupErrors=[];direct.on('pageerror',e=>{startupErrors.push(String(e));console.error('direct startup error',name,String(e));});
    await direct.goto(origin+prefix+'arena.html',{waitUntil:'domcontentloaded'});
    await direct.waitForFunction(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function'&&document.querySelectorAll('#board button').length===81&&!document.querySelector('main').hidden&&acts.length>0,{},{timeout:30000});
+   assert.deepEqual(startupErrors,[]);
    assert(await direct.locator('#isolationProblem').isHidden());
    assert(await direct.evaluate(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/teacher-arena/sw.js')));
   }finally{await directContext.close();}

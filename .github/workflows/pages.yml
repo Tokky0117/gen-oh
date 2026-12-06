@@ -100,10 +100,21 @@ jobs:
             /tmp/genoh-approved-stage.json
             /tmp/genoh-engine/rebuild-report.json
           if-no-files-found: warn
+      - name: Record exact expected public preview
+        run: |
+          mkdir -p /tmp/genoh-public-check
+          node preview/research/wasm/genoh-public-manifest.cjs public /tmp/genoh-public-check/expected.json
+          cp preview/research/wasm/genoh-public-verify.cjs /tmp/genoh-public-check/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: genoh-public-check-input
+          path: /tmp/genoh-public-check
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
   deploy:
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -113,3 +124,34 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+  verify-public:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: genoh-public-check-input
+          path: public-check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser verification tools
+        working-directory: public-check
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Verify the deployed preview bytes and browser startup
+        working-directory: public-check
+        env:
+          DEPLOYED_URL: ${{ needs.deploy.outputs.page_url }}
+        run: node genoh-public-verify.cjs "$DEPLOYED_URL" expected.json public-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genoh-public-verification
+          path: |
+            public-check/expected.json
+            public-check/public-report.json
+          if-no-files-found: warn
