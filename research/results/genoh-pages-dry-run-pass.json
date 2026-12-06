@@ -1,0 +1,19 @@
+{
+  "run": 47620818779,
+  "develop": "e91d206c912468429db0b4c4a77a4b67736d24b5",
+  "pagesDryRun": true,
+  "engineOrigin": "source-rebuilt",
+  "sameHashesAsPreviousRun": true,
+  "chromium": {
+    "pass": true,
+    "genohMs": 1860,
+    "offlineMagicCalls": 105,
+    "blockedNetworkRequests": 5
+  },
+  "webkit": {
+    "pass": true,
+    "genohMs": 2983,
+    "offlineMagicCalls": 105,
+    "blockedNetworkRequests": 1
+  }
+}

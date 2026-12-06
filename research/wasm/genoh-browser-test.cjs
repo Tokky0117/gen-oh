@@ -4,10 +4,10 @@ const manifest=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),output=proces
 assert.equal(manifest.mode,'integrated');assert.equal(manifest.publicReleaseApproved,false);assert(manifest.sourceCandidateRebuild&&manifest.verifiedRebuiltFiles>=10);
 const pages=manifest.pagesDryRun===true;
 const prefix=pages?'/gen-oh/test/teacher-arena/':'/test/teacher-arena/',types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.wasm':'application/wasm','.gz':'application/gzip','.txt':'text/plain'};
-let blockNetwork=false,blockedRequests=0;
+let blockNetwork=false,blockedRequests=0,legacyPages=false;
 const server=http.createServer((req,res)=>{
  if(blockNetwork){blockedRequests++;req.socket.destroy();return;}
- const u=new URL(req.url,'http://127.0.0.1');const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+ const u=new URL(req.url,'http://127.0.0.1');const file=path.resolve(legacyPages?path.join(root,'legacy-pages'):root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
  if(req.method!=='GET'||!(pages?u.pathname.startsWith('/gen-oh/'):u.pathname.startsWith(prefix))||!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'text/plain','Cache-Control':'no-store'});fs.createReadStream(file).pipe(res);
 });
@@ -20,6 +20,24 @@ async function run(browserType,origin,name){
    p.on('pageerror',e=>console.log('integrated-page-error',name,phase,String(e)));
   }
   const onlineDialogs=[],offlineDialogs=[];observe(page,onlineDialogs,'online');
+  let migration=null;
+  if(pages&&manifest.launcherCache){
+   legacyPages=true;
+   await page.goto(origin+'/gen-oh/test/index.html');
+   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/test/sw.js'));
+   const oldKeys=await page.evaluate(()=>caches.keys());
+   const oldCache=oldKeys.find(k=>k.startsWith('gen-oh-test-')&&!k.startsWith('gen-oh-test-launcher-'));
+   assert(oldCache,'Legacy TEST cache absent');
+   assert(await page.locator('#board button').count()>0,'Legacy board absent');
+   await page.evaluate(async()=>{const c=await caches.open('gen-oh-migration-unrelated-sentinel');await c.put('/sentinel',new Response('keep'));});
+   legacyPages=false;
+   await page.goto(origin+'/gen-oh/test/index.html');
+   await page.waitForURL('**/teacher-arena/arena.html',{timeout:25000});
+   await page.waitForFunction(async expected=>{const keys=await caches.keys();return keys.includes(expected)&&!keys.some(k=>k.startsWith('gen-oh-test-')&&k!==expected);},manifest.launcherCache,{timeout:25000});
+   assert(await page.evaluate(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/teacher-arena/sw.js')));
+   assert(await page.evaluate(async()=> (await caches.keys()).includes('gen-oh-migration-unrelated-sentinel')));
+   migration={oldCache,launcherCache:manifest.launcherCache,oldCacheRemoved:true,unrelatedCachePreserved:true};
+  }
   if(pages){
    await page.goto(origin+'/gen-oh/');
    assert(!(await page.evaluate(()=>crossOriginIsolated)));
@@ -67,7 +85,7 @@ async function run(browserType,origin,name){
   try{
    if(name==='chromium')await context.setOffline(true);
    const offline=await context.newPage();observe(offline,offlineDialogs,'offline');
-   await offline.goto(origin+prefix+'index.html',{waitUntil:'domcontentloaded',timeout:20000});
+   await offline.goto(origin+(migration?'/gen-oh/test/index.html':prefix+'index.html'),{waitUntil:'domcontentloaded',timeout:20000});
    await offline.waitForURL('**/arena.html',{timeout:20000});
    await offline.waitForFunction(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function');
    await offline.selectOption('#mode','normal');offlineNormal=await move(offline);
@@ -79,8 +97,8 @@ async function run(browserType,origin,name){
    offlineGenoh=await move(offline);assert.equal(offlineGenoh.mode,'genoh');assert(offlineGenoh.magicEvaluated>0);
    networkRequests=blockedRequests;
   }finally{blockNetwork=false;if(name==='chromium')await context.setOffline(false);}
-  return {pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
- }finally{blockNetwork=false;await browser.close();}
+  return {migration,offlineEntry:migration?'existing-test-start-url':'child-index',pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
+ }finally{blockNetwork=false;legacyPages=false;await browser.close();}
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,report={};
  try{for(const [name,b] of [['chromium',chromium],['webkit',webkit]]){try{report[name]=await run(b,origin,name);}catch(e){report[name]={pass:false,error:String(e),stack:e.stack};}console.log('integrated-test',name,JSON.stringify(report[name]));}}
