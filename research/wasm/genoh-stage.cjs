@@ -19,5 +19,7 @@ try{
  const sw=fs.readFileSync(path.join(__dirname,'primary-sw.js'),'utf8'),h=createHash('sha256');
  for(const name of ['index.html','arena.html','stockfish.js','stockfish.wasm','stockfish.worker.js','teacher-client.js','NOTICES.html','AUTHORS','Copying.txt'])h.update(name+'\n'+sha(path.join(dest,name))+'\n');h.update(sw);
  fs.writeFileSync(path.join(dest,'sw.js'),sw.replace('__BUILD_ID__',h.digest('hex')));
- console.log(JSON.stringify({...old,mode:'integrated',sourceCandidateRebuild:true}));
+ const manifest={...old,mode:'integrated',sourceCandidateRebuild:true};
+ fs.writeFileSync(path.join(root,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+ console.log(JSON.stringify(manifest));
 }catch(e){fs.rmSync(root,{recursive:true,force:true});throw e;}
