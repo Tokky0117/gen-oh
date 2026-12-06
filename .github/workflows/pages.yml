@@ -42,6 +42,11 @@ jobs:
           if test -f preview/research/shogi/mobile/build.cjs; then
             node preview/research/shogi/mobile/build.cjs public/test/shogi-latency.html
           fi
+      - name: Test and publish the selectable shogi arena
+        run: |
+          node --test preview/research/shogi/arena/worker.test.cjs
+          node preview/research/shogi/arena/build.cjs public/test/shogi-arena.html
+          node preview/research/shogi/mobile/build.cjs public/test/shogi-match.html --match
       - name: Publish the annotated AI match on the preview path
         run: |
           if test -f preview/research/results/compared-ai-match.json.gz; then

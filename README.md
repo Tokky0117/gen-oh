@@ -12,6 +12,8 @@
 
 - [変身確率調整ツール](https://tokky0117.github.io/gen-oh/tools/transform/) — transform-tool（独立ページ）
 
+- [通常将棋 AI対戦研究](https://tokky0117.github.io/gen-oh/test/shogi-arena.html) — CPU選択式（公開版は自作AI、教師AIはローカル研究版）
+
 ## 開発資料
 - [AGENTS.md](AGENTS.md)：開発遵守事項・承認条件
 - [CHANGELOG.md](CHANGELOG.md)：変更履歴

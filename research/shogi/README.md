@@ -102,3 +102,16 @@ iPhoneのSafariで [試作環境の計測ページ](https://tokky0117.github.io/
 node research/shogi/king-safety-quality.cjs "$work/fairy-stockfish" research/pretrain/models/1m.json "$work/safety-sample1.json" 1
 node research/shogi/king-safety-quality.cjs "$work/fairy-stockfish" research/pretrain/models/1m.json "$work/safety-sample2.json" 2
 ```
+
+## CPU選択式の通常将棋対戦研究環境
+
+- [公開研究版](https://tokky0117.github.io/gen-oh/test/shogi-arena.html): 100万局面現行探索、100万局面新探索、玉の安全性補正（未採用）、10万・1万局面モデル。先後選択、0.5/1.5/3/5秒。通常将棋のみ。実戦評価と候補・読み筋、棋譜JSONを表示する。現行探索の候補表示は別の1秒再解析であり、実戦候補と同一ではない。
+- 教師AIは外部バイナリを配布せず、既存の同一教師（Fairy-Stockfish 14 LB classical、SHA-256固定、1スレッド、Hash 1MiB）をローカルHTTP研究ランナーから呼び出す。深さ8上限MultiPV3、合法手の中の第1候補を着手。公開版では教師選択を無効化し、代替AIで偽装しない。
+
+```sh
+node --test research/shogi/arena/worker.test.cjs
+node research/shogi/arena/server.cjs "$work/fairy-stockfish"
+# 同じPCのブラウザで http://127.0.0.1:8765/ を開く
+```
+
+ローカルランナーはループバックにのみバインドし、外部エンジン配布やゲーム本体への統合をしない。公開版で教師AIを有効にするには、ブラウザの共有メモリ条件・配布方法・GPLv3対応を別途確認し承認を得る。持将棋・入玉宣言は未対応。実機・実教師での新規対局は未検証。

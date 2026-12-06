@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幻王 通常将棋 AI対戦研究</title>
+<style>
+:root{font-family:system-ui,sans-serif;color-scheme:light dark}
+body{max-width:60rem;margin:0 auto;padding:12px}
+h1{font-size:1.35rem;margin:.25rem 0}h2{font-size:1.1rem;margin:.5rem 0}
+p{margin:.45rem 0}button,select{font:inherit;min-height:44px}
+.settings{display:flex;flex-wrap:wrap;gap:.5rem;align-items:end}
+.settings label{display:grid;gap:3px}
+.settings select{max-width:100%}
+.layout{display:grid;grid-template-columns:minmax(0,25rem) minmax(0,1fr);gap:1rem;margin-top:.6rem}
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:1px solid #72522d;background:#edd09a;color:#23190e}
+#board button{display:grid;place-items:center;aspect-ratio:1;min-height:0;padding:0;font-size:clamp(1rem,5vw,1.5rem);border:1px solid #a78755;border-radius:0;background:transparent;color:inherit}
+#board button:disabled{opacity:1}#board button.selected{background:#bde3df}#board button.target{box-shadow:inset 0 0 0 3px #3d7772}
+#board span.other{transform:rotate(180deg)}
+#hand{display:flex;flex-wrap:wrap;gap:4px;min-height:44px}
+#hand button[aria-pressed=true]{outline:2px solid currentColor}
+#other{min-height:1.4em}
+#status{font-weight:bold}
+#report{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+#history{max-height:14rem;overflow:auto;white-space:pre-wrap;font-size:.9rem}
+textarea{width:100%;box-sizing:border-box;min-height:6em;font:inherit}
+small{display:block;line-height:1.5}
+@media(max-width:720px){.layout{grid-template-columns:1fr}#board{max-width:25rem}}
+</style>
+<h1>幻王 通常将棋 AI対戦研究</h1>
+<p>魔法・MPなし。CPUを選び、先手・後手で対局できます。</p>
+<div class="settings">
+<label>CPUモデル <select id="model"></select></label>
+<label>自作AIの思考時間 <select id="budget"><option value="500">0.5秒</option><option value="1500" selected>1.5秒</option><option value="3000">3秒</option><option value="5000">5秒</option></select></label>
+<label>あなたの手番 <select id="side"><option value="1">先手</option><option value="-1">後手</option></select></label>
+<button id="start" type="button">対局開始・やり直し</button>
+</div>
+<small id="availability"></small>
+<p id="status" role="status">準備中</p>
+<div class="layout">
+<div><p id="other"></p><div id="board" aria-label="将棋盤"></div><div id="hand" aria-label="自分の持駒"></div>
+<div id="promotion" hidden><button type="button" id="promote">成る</button> <button type="button" id="plain">成らない</button><button type="button" id="cancel">取消</button></div></div>
+<div><h2>CPUの直前の着手</h2><div id="report" aria-live="polite">まだ着手していません。</div>
+<small>評価値は先手有利がプラス。教師と自作AIで評価尺度は異なります。候補解析は実戦探索と異なる場合があります。</small>
+<h2>棋譜</h2><div id="history"></div><button id="copy" type="button" disabled>棋譜・解析をコピー</button><textarea id="export" hidden readonly aria-label="棋譜と解析JSON"></textarea></div>
+</div>
+<script>
+'use strict';
+const workerSource=/*__WORKER_SOURCE__*/;
+const registry=/*__REGISTRY__*/;
+const teacherEnabled=/*__TEACHER_ENABLED__*/;
+const $=id=>document.getElementById(id);
+const names=['','歩','香','桂','銀','金','角','飛','玉','と','杏','圭','全','馬','龍'];
+const square=i=>String(9-i%9)+'abcdefghi'[Math.floor(i/9)];
+const usi=a=>a.kind==='drop'?' PLNSGBR'[a.piece]+'*'+square(a.dst):square(a.src)+square(a.dst)+(a.promote?'+':'');
+const model=$('model'),budget=$('budget'),side=$('side'),status=$('status');
+function addOption(value,text,disabled=false){const o=document.createElement('option');o.value=value;o.textContent=text;o.disabled=disabled;model.append(o);}
+for(const [id,spec] of Object.entries(registry))addOption(id,spec.label);
+addOption('teacher','教師AI — Fairy-Stockfish 14 LB'+(teacherEnabled?'':'（ローカル研究版のみ）'),!teacherEnabled);
+model.value='1m';
+$('availability').textContent=teacherEnabled?'教師AIはローカルの検証済みバイナリを使用。深さ8上限。':'公開テスト版は自作AIのみ対局可能。教師AIはローカル研究版で利用可能（このページには外部AIを配布していません）。';
+model.addEventListener('change',()=>{budget.disabled=model.value==='teacher';});
+let worker,url,state,actions=[],end,busy=true,selected,options,config,rows=[],timer;
+const cells=Array.from({length:81},(_,i)=>{const b=document.createElement('button'),p=document.createElement('span');b.type='button';b.append(p);b.addEventListener('click',()=>click(i));$('board').append(b);return {b,p};});
+function own(){return config?.human??1;}
+function boardIndex(i){return own()===1?i:80-i;}
+function candidates(){return selected?actions.filter(a=>a.kind===selected.kind&&(a.kind==='move'?a.src===selected.src:a.piece===selected.piece)):[];}
+function render(){
+  const targets=new Set(candidates().map(a=>a.dst));
+  for(let i=0;i<81;i++){
+    const j=boardIndex(i),{b,p}=cells[i],id=state?.board[j]??0;
+    b.disabled=busy||!!end||!!options||!state;
+    b.classList.toggle('selected',selected?.src===j);
+    b.classList.toggle('target',targets.has(j));
+    b.setAttribute('aria-label',square(j)+' '+(id?names[Math.abs(id)]:'空き'));
+    p.textContent=names[Math.abs(id)];p.classList.toggle('other',id*own()<0);
+  }
+  $('hand').replaceChildren();
+  if(!state){$('other').textContent='';return;}
+  const i=own()===1?0:1;
+  $('other').textContent='CPU持駒 '+(state.hands[1-i].flatMap((n,j)=>n?[names[j+1]+n]:[]).join(' ')||'なし');
+  state.hands[i].forEach((n,j)=>{if(!n)return;const b=document.createElement('button');b.type='button';b.disabled=busy||!!end||!!options;b.textContent=names[j+1]+n;b.setAttribute('aria-pressed',String(selected?.kind==='drop'&&selected.piece===j+1));b.onclick=()=>{selected={kind:'drop',piece:j+1};render();};$('hand').append(b);});
+}
+function click(i){
+  if(busy||end||options||!state)return;
+  const j=boardIndex(i),a=candidates().filter(x=>x.dst===j);
+  if(a.length===1)return play(a[0]);
+  if(a.length===2){options=a;$('promotion').hidden=false;}
+  else selected=state.board[j]*own()>0?{kind:'move',src:j}:null;
+  render();
+}
+function play(a){if(!a||busy||end)return;selected=options=null;$('promotion').hidden=true;busy=true;status.textContent='CPUが思考中';render();armTimeout();worker.postMessage({type:'turn',move:usi(a)});}
+function score(s){if(!s)return '未確定';if(s.type==='cp')return (s.value>0?'+':'')+s.value+' cp';return (s.winner==='sente'?'先手':'後手')+'が詰ませる'+(s.plies!==undefined?'（'+s.plies+'手）':'');}
+function showDecision(d){
+  const lines=[d.label+'　'+score(d.evaluation)+'　深さ '+d.depth,d.analysisLabel];
+  for(const [i,c] of d.candidates.entries())lines.push((i+1)+'. '+(c.label||c.pv_labels[0]||c.move)+'　'+score(c.evaluation)+(c.move===d.move?'（実戦）':'')+'\n   '+c.pv_labels.join(' → ')+(c.pv_truncated?' …':''));
+  if(!d.candidates.length)lines.push('完了した候補探索なし');
+  $('report').textContent=lines.join('\n');
+}
+function stop(){clearTimeout(timer);worker?.terminate();worker=null;if(url)URL.revokeObjectURL(url);url=null;}
+function fail(message){stop();busy=true;status.textContent=message;render();}
+function armTimeout(){clearTimeout(timer);timer=setTimeout(()=>fail('CPUの応答がタイムアウトしました。やり直してください。'),70000);}
+function start(){
+  stop();state=end=selected=options=null;actions=[];rows=[];busy=true;
+  config={model:model.value,budget:Number(budget.value),human:Number(side.value)};
+  $('promotion').hidden=true;$('copy').disabled=true;$('export').hidden=true;$('report').textContent='まだ着手していません。';$('history').textContent='';
+  status.textContent='準備中';render();
+  try{
+    url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+    worker=new Worker(url);const active=worker;
+    worker.onerror=()=>{if(worker===active)fail('CPUを起動できませんでした。');};
+    worker.onmessage=({data:d})=>{
+      if(worker!==active)return;
+      if(d.type==='error')return fail(d.message);
+      state=d.state;actions=d.actions;end=d.end;config=d.config;
+      if(d.type==='ready'&&url){URL.revokeObjectURL(url);url=null;}
+      if(d.decision){
+        rows.push({ply:state.ply,actor:d.type,...d.decision});
+        $('history').textContent=rows.map(x=>x.ply+' '+(x.ply%2?'▲':'△')+x.label).join('\n');
+        $('history').scrollTop=$('history').scrollHeight;
+        $('copy').disabled=false;
+        if(d.type==='cpu')showDecision(d.decision);
+      }
+      busy=!!end||state.turn!==config.human;
+      if(!busy||end)clearTimeout(timer);else armTimeout();
+      const activeName=config.model==='teacher'?'教師AI':registry[config.model].label;
+      status.textContent=end?(end.winner===0?'引き分け':end.winner===own()?'あなたの勝ち':'CPUの勝ち')+'（'+(end.reason||'終局')+'）':activeName+'｜'+(busy?'CPUが思考中':'あなたの手番');
+      render();
+    };
+    armTimeout();
+    worker.postMessage({type:'start',...config,teacherUrl:teacherEnabled?new URL('/api/teacher',location.href).href:null});
+  }catch(e){fail(e.message);}
+}
+$('promote').onclick=()=>play(options?.find(a=>a.promote));
+$('plain').onclick=()=>play(options?.find(a=>!a.promote));
+$('cancel').onclick=()=>{options=null;$('promotion').hidden=true;render();};
+$('start').onclick=start;
+$('copy').onclick=async()=>{
+  const text=JSON.stringify({settings:config,modelSha256:registry[config.model]?.sha256??null,scoreDirection:'sente_positive',moves:rows},null,2);
+  try{await navigator.clipboard.writeText(text);}catch(e){$('export').hidden=false;$('export').value=text;$('export').select();}
+};
+start();
+</script>
+</html>
