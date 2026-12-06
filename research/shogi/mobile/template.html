@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幻王 CPU 応答時間の計測</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0 auto; padding: 1.25rem; max-width: 38rem; }
+  h1 { font-size: 1.5rem; }
+  p { line-height: 1.65; }
+  button { font: inherit; min-height: 44px; padding: 0.45rem 0.9rem; }
+  table { width: 100%; border-collapse: collapse; margin-block: 1rem; }
+  th, td { text-align: left; padding: 0.4rem; border-bottom: 1px solid GrayText; }
+  textarea { box-sizing: border-box; width: 100%; min-height: 7rem; font-size: 1rem; }
+</style>
+<h1>幻王 CPU 応答時間の計測</h1>
+<p>通常将棋の12局面で、50・200・500msの思考予算を比べます。計測中はこのページを表示したままにしてください。</p>
+<button type="button" id="run">計測する</button>
+<p id="status" role="status" aria-live="polite"></p>
+<table id="results" hidden>
+  <thead><tr><th scope="col">思考予算</th><th scope="col">応答の中央値</th><th scope="col">応答のp95</th></tr></thead>
+  <tbody></tbody>
+</table>
+<div id="export" hidden>
+  <button type="button" id="copy">結果をコピー</button>
+  <details><summary>結果のJSON</summary><textarea id="json" readonly aria-label="計測結果のJSON"></textarea></details>
+</div>
+<script>
+'use strict';
+const workerSource = /*__WORKER_SOURCE__*/;
+const modelSha256 = /*__MODEL_SHA__*/;
+const budgets = [50, 200, 500];
+const count = 12;
+const button = document.getElementById('run');
+const status = document.getElementById('status');
+const table = document.getElementById('results');
+const output = document.getElementById('json');
+const exportArea = document.getElementById('export');
+const results = table.querySelector('tbody');
+const rounded = n => Math.round(n * 10) / 10;
+
+function measure(worker, position, budget) {
+  return new Promise((resolve, reject) => {
+    const start = performance.now();
+    const timeout = setTimeout(() => reject(new Error('CPU応答がタイムアウトしました')), 10000);
+    worker.onmessage = ({ data }) => {
+      clearTimeout(timeout);
+      resolve({ position, budget, responseMs: performance.now() - start, ...data });
+    };
+    worker.onerror = event => {
+      clearTimeout(timeout);
+      reject(new Error(event.message || '計測用Workerを実行できませんでした'));
+    };
+    worker.postMessage({ position, budget });
+  });
+}
+
+button.addEventListener('click', async () => {
+  button.disabled = true;
+  table.hidden = true;
+  exportArea.hidden = true;
+  results.replaceChildren();
+  const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+  let worker;
+  let hiddenDuringRun = false;
+  const onVisibility = () => { hiddenDuringRun ||= document.hidden; };
+  document.addEventListener('visibilitychange', onVisibility);
+  try {
+    worker = new Worker(url);
+    status.textContent = '準備中';
+    await measure(worker, 0, 100);
+    await measure(worker, 1, 100);
+    const rows = [];
+    for (let position = 0; position < count; position++) {
+      for (let offset = 0; offset < budgets.length; offset++) {
+        const budget = budgets[(position + offset) % budgets.length];
+        rows.push(await measure(worker, position, budget));
+        status.textContent = `計測中 ${rows.length} / ${count * budgets.length}`;
+      }
+    }
+    const summary = budgets.map(budget => {
+      const sample = rows.filter(row => row.budget === budget);
+      const quantile = (field, p) => {
+        const sorted = sample.map(row => row[field]).sort((a, b) => a - b);
+        return rounded(sorted[Math.ceil(p * sorted.length) - 1]);
+      };
+      const entry = { budget, n: sample.length, medianResponseMs: quantile('responseMs', 0.5),
+        p95ResponseMs: quantile('responseMs', 0.95), medianEngineMs: quantile('engineMs', 0.5),
+        p95EngineMs: quantile('engineMs', 0.95) };
+      const row = results.insertRow();
+      for (const n of [budget, entry.medianResponseMs, entry.p95ResponseMs]) row.insertCell().textContent = `${n} ms`;
+      return entry;
+    });
+    output.value = JSON.stringify({ modelSha256, browser: navigator.userAgent, hiddenDuringRun, summary, rows }, null, 2);
+    table.hidden = false;
+    exportArea.hidden = false;
+    status.textContent = hiddenDuringRun ? '途中でページが非表示になりました。表示したまま再計測してください。' : '計測完了';
+  } catch (error) {
+    status.textContent = `計測に失敗しました。${error.message}`;
+  } finally {
+    worker?.terminate();
+    URL.revokeObjectURL(url);
+    document.removeEventListener('visibilitychange', onVisibility);
+    button.disabled = false;
+  }
+});
+
+document.getElementById('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(output.value);
+    status.textContent = '結果をコピーしました';
+  } catch {
+    output.parentElement.open = true;
+    output.focus();
+    output.select();
+  }
+});
+</script>
+</html>

@@ -202,7 +202,7 @@ async function play(fairy, evaluate, opening, side, settings, choose, opponent) 
     const own = side === state.turn;
     const localSearch = own ? choose : opponent;
     const decision = localSearch ? await timed(() => localSearch(state, evaluate, settings))
-      : await timed(() => fairy.search(notation, `movetime ${settings.timeMs}${restriction(illegal, movesForTeacher)}`, state.turn));
+      : await timed(() => fairy.search(notation, `movetime ${settings.fairyTimeMs ?? settings.timeMs}${restriction(illegal, movesForTeacher)}`, state.turn));
     const move = localSearch ? usi(decision.value.action) : decision.value.move;
     if (move === 'resign') {
       result = { winner: -state.turn, reason: 'resignation' };
@@ -263,6 +263,7 @@ async function main() {
     'quiet-depth': { type: 'string', default: '1' }, label: { type: 'string', default: 'search' },
     search: { type: 'string', default: 'baseline' }, 'matches-only': { type: 'boolean', default: false },
     'against-baseline': { type: 'boolean', default: false },
+    'fairy-time-ms': { type: 'string' },
   } });
   const required = ['fairy', 'model', 'training-report', 'output'];
   if (!values['matches-only']) required.push('dataset');
@@ -283,6 +284,12 @@ async function main() {
     : null;
   assert(!opponent || (values['matches-only'] && values.search === 'tactical'),
     '--against-baseline requires --matches-only --search tactical');
+  if (values['fairy-time-ms'] !== undefined) {
+    assert(values['matches-only'] && !opponent, '--fairy-time-ms requires a match against Fairy-Stockfish');
+    const time = Number(values['fairy-time-ms']);
+    assert(Number.isSafeInteger(time) && time > 0, 'Invalid --fairy-time-ms');
+    settings.fairyTimeMs = time;
+  }
   assert.equal(digest(fs.readFileSync(values.fairy)), TEACHER_SHA);
   const model = readJson(values.model);
   const training = readJson(values['training-report']);
@@ -302,7 +309,7 @@ async function main() {
       for (const { state } of samples(4, 12, 40, rng(SEED + 2))) {
         choose(state, evaluate, settings);
         if (opponent) opponent(state, evaluate, settings);
-        else await fairy.search(position(state), `movetime ${settings.timeMs}`, state.turn);
+        else await fairy.search(position(state), `movetime ${settings.fairyTimeMs ?? settings.timeMs}`, state.turn);
       }
     }
     const games = [];
