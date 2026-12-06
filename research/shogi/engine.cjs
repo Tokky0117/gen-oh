@@ -12,6 +12,7 @@ const initial = () => engine.initial(RULES);
 const legal = state => engine.legal(state, RULES);
 const advance = (state, action) => engine.outcomes(state, action, RULES)[0];
 const inCheck = state => engine.check(state.board, state.turn);
+const hasLegal = state => engine.terminal(state, RULES) === null;
 const square = index => `${9 - index % 9}${'abcdefghi'[Math.floor(index / 9)]}`;
 const usi = action => action.kind === 'drop'
   ? `${PIECES[action.piece - 1]}*${square(action.dst)}`
@@ -31,20 +32,37 @@ function evaluator(model, label) {
   assert.deepEqual(model.pieces, PIECES);
   const weights = model.weights[label];
   assert(weights.length === HAND_OFFSET + 8 && weights.every(Number.isFinite));
-  return state => {
+  function contribution(id, squareIndex) {
+    const piece = Math.abs(id) - 1;
+    const relative = id > 0 ? squareIndex : 80 - squareIndex;
+    return Math.sign(id) * (weights[piece] + weights[PIECES.length + piece * 81 + relative]);
+  }
+  const evaluate = state => {
     let value = state.turn * weights[HAND_OFFSET + 7];
     for (let squareIndex = 0; squareIndex < 81; squareIndex++) {
       const id = state.board[squareIndex];
       if (!id) continue;
-      const piece = Math.abs(id) - 1;
-      const relative = id > 0 ? squareIndex : 80 - squareIndex;
-      value += Math.sign(id) * (weights[piece] + weights[PIECES.length + piece * 81 + relative]);
+      value += contribution(id, squareIndex);
     }
     for (let i = 0; i < 7; i++) {
       value += (state.hands[0][i] - state.hands[1][i]) * weights[HAND_OFFSET + i];
     }
     return value;
   };
+  evaluate.after = (state, action, child, value) => {
+    const { src, dst } = action;
+    let result = value - 2 * state.turn * weights[HAND_OFFSET + 7] + contribution(child.board[dst], dst);
+    if (action.kind === 'move') result -= contribution(state.board[src], src);
+    if (state.board[dst]) result -= contribution(state.board[dst], dst);
+    if (action.kind === 'drop' || state.board[dst]) {
+      const side = state.turn === 1 ? 0 : 1;
+      for (let i = 0; i < 7; i++) {
+        result += state.turn * (child.hands[side][i] - state.hands[side][i]) * weights[HAND_OFFSET + i];
+      }
+    }
+    return result;
+  };
+  return evaluate;
 }
 
 function search(root, evaluate, { maxDepth, timeMs = Infinity, quietDepth }) {
@@ -132,4 +150,4 @@ function recordPosition(history, state) {
     : { winner: 0, reason: 'repetition' };
 }
 
-module.exports = { initial, legal, advance, inCheck, usi, sfen, evaluator, search, recordPosition, pawnDropMate, MATE };
+module.exports = { initial, legal, advance, inCheck, hasLegal, usi, sfen, evaluator, search, recordPosition, pawnDropMate, MATE };

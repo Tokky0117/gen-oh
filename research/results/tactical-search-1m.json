@@ -1,0 +1,530 @@
+{
+  "environment": {
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "node": "v24.22.3"
+  },
+  "timed_cpu_core": 2,
+  "seed": 20261206,
+  "model": {
+    "label": "search",
+    "sha256": "5aca018c6b09ffc5d34c5e28d5f490d5407e2361e1a1997acec830da08a9c44a",
+    "dataset_positions": 1000000,
+    "training_positions": 725440
+  },
+  "teacher": {
+    "version": "Fairy-Stockfish 14 LB",
+    "nnue": false,
+    "threads": 1,
+    "hash_mib": 1,
+    "sha256": "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99"
+  },
+  "variants": {
+    "baseline": {
+      "settings": {
+        "timeMs": 50,
+        "evalCount": 64,
+        "openings": 12,
+        "maxPlies": 256,
+        "referenceDepth": 8,
+        "maxDepth": 12,
+        "quietDepth": 1
+      },
+      "search": "baseline",
+      "opponent": "fairy",
+      "match": {
+        "n": 24,
+        "win": 0,
+        "draw": 0,
+        "loss": 24,
+        "unresolved": 0,
+        "complete_opening_pairs": 12,
+        "pawn_drop_mates_excluded": 0,
+        "win_rate": 0,
+        "score_rate": 0,
+        "score_rate_bounds": [
+          0,
+          0
+        ],
+        "paired_hoeffding_95": [
+          0,
+          0.392
+        ]
+      },
+      "custom_depth_counts": {
+        "1": 213,
+        "2": 251
+      },
+      "audit": {
+        "settings": {
+          "reference_depth": 8,
+          "thresholds_cp": [
+            200,
+            400,
+            800
+          ],
+          "adjudication": "fixed_depth_fresh_hash_sfen",
+          "score_direction": "sente_positive"
+        },
+        "total_moves": 940,
+        "custom": {
+          "moves": 464,
+          "numeric_pairs": 421,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 165,
+              "rate": 0.3919,
+              "confirmed_same_root": 93,
+              "forced_mate_against": 1
+            },
+            {
+              "cp": 400,
+              "n": 70,
+              "rate": 0.1663,
+              "confirmed_same_root": 40,
+              "forced_mate_against": 1
+            },
+            {
+              "cp": 800,
+              "n": 26,
+              "rate": 0.0618,
+              "confirmed_same_root": 12,
+              "forced_mate_against": 1
+            }
+          ],
+          "new_mate_against": 18,
+          "missed_mate": 0
+        },
+        "teacher": {
+          "moves": 476,
+          "numeric_pairs": 427,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 62,
+              "rate": 0.1452,
+              "confirmed_same_root": 8,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 400,
+              "n": 30,
+              "rate": 0.0703,
+              "confirmed_same_root": 6,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 800,
+              "n": 6,
+              "rate": 0.0141,
+              "confirmed_same_root": 2,
+              "forced_mate_against": 0
+            }
+          ],
+          "new_mate_against": 0,
+          "missed_mate": 0
+        },
+        "custom_confirmed_400cp_rate": 0.09501187648456057
+      }
+    },
+    "tactical-short": {
+      "settings": {
+        "timeMs": 50,
+        "evalCount": 64,
+        "openings": 12,
+        "maxPlies": 256,
+        "referenceDepth": 8,
+        "maxDepth": 12,
+        "quietDepth": 1
+      },
+      "search": "tactical",
+      "opponent": "fairy",
+      "match": {
+        "n": 24,
+        "win": 0,
+        "draw": 0,
+        "loss": 24,
+        "unresolved": 0,
+        "complete_opening_pairs": 12,
+        "pawn_drop_mates_excluded": 1,
+        "win_rate": 0,
+        "score_rate": 0,
+        "score_rate_bounds": [
+          0,
+          0
+        ],
+        "paired_hoeffding_95": [
+          0,
+          0.392
+        ]
+      },
+      "custom_depth_counts": {
+        "1": 83,
+        "2": 393,
+        "3": 52
+      },
+      "audit": {
+        "settings": {
+          "reference_depth": 8,
+          "thresholds_cp": [
+            200,
+            400,
+            800
+          ],
+          "adjudication": "fixed_depth_fresh_hash_sfen",
+          "score_direction": "sente_positive"
+        },
+        "total_moves": 1068,
+        "custom": {
+          "moves": 528,
+          "numeric_pairs": 467,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 195,
+              "rate": 0.4176,
+              "confirmed_same_root": 115,
+              "forced_mate_against": 2
+            },
+            {
+              "cp": 400,
+              "n": 96,
+              "rate": 0.2056,
+              "confirmed_same_root": 49,
+              "forced_mate_against": 1
+            },
+            {
+              "cp": 800,
+              "n": 37,
+              "rate": 0.0792,
+              "confirmed_same_root": 13,
+              "forced_mate_against": 0
+            }
+          ],
+          "new_mate_against": 21,
+          "missed_mate": 0
+        },
+        "teacher": {
+          "moves": 540,
+          "numeric_pairs": 475,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 84,
+              "rate": 0.1768,
+              "confirmed_same_root": 24,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 400,
+              "n": 40,
+              "rate": 0.0842,
+              "confirmed_same_root": 14,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 800,
+              "n": 14,
+              "rate": 0.0295,
+              "confirmed_same_root": 4,
+              "forced_mate_against": 0
+            }
+          ],
+          "new_mate_against": 0,
+          "missed_mate": 1
+        },
+        "custom_confirmed_400cp_rate": 0.10492505353319058
+      }
+    },
+    "tactical": {
+      "settings": {
+        "timeMs": 50,
+        "evalCount": 64,
+        "openings": 12,
+        "maxPlies": 256,
+        "referenceDepth": 8,
+        "maxDepth": 12,
+        "quietDepth": 2
+      },
+      "search": "tactical",
+      "opponent": "fairy",
+      "match": {
+        "n": 24,
+        "win": 0,
+        "draw": 0,
+        "loss": 24,
+        "unresolved": 0,
+        "complete_opening_pairs": 12,
+        "pawn_drop_mates_excluded": 0,
+        "win_rate": 0,
+        "score_rate": 0,
+        "score_rate_bounds": [
+          0,
+          0
+        ],
+        "paired_hoeffding_95": [
+          0,
+          0.392
+        ]
+      },
+      "custom_depth_counts": {
+        "1": 117,
+        "2": 383,
+        "3": 54
+      },
+      "audit": {
+        "settings": {
+          "reference_depth": 8,
+          "thresholds_cp": [
+            200,
+            400,
+            800
+          ],
+          "adjudication": "fixed_depth_fresh_hash_sfen",
+          "score_direction": "sente_positive"
+        },
+        "total_moves": 1120,
+        "custom": {
+          "moves": 554,
+          "numeric_pairs": 493,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 200,
+              "rate": 0.4057,
+              "confirmed_same_root": 106,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 400,
+              "n": 115,
+              "rate": 0.2333,
+              "confirmed_same_root": 52,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 800,
+              "n": 32,
+              "rate": 0.0649,
+              "confirmed_same_root": 15,
+              "forced_mate_against": 0
+            }
+          ],
+          "new_mate_against": 20,
+          "missed_mate": 0
+        },
+        "teacher": {
+          "moves": 566,
+          "numeric_pairs": 500,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 93,
+              "rate": 0.186,
+              "confirmed_same_root": 27,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 400,
+              "n": 45,
+              "rate": 0.09,
+              "confirmed_same_root": 7,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 800,
+              "n": 9,
+              "rate": 0.018,
+              "confirmed_same_root": 2,
+              "forced_mate_against": 0
+            }
+          ],
+          "new_mate_against": 0,
+          "missed_mate": 1
+        },
+        "custom_confirmed_400cp_rate": 0.10547667342799188
+      }
+    }
+  },
+  "head_to_head_tactical_depth_2": {
+    "settings": {
+      "timeMs": 50,
+      "evalCount": 64,
+      "openings": 4,
+      "maxPlies": 128,
+      "referenceDepth": 8,
+      "maxDepth": 12,
+      "quietDepth": 2
+    },
+    "search": "tactical",
+    "opponent": "baseline",
+    "match": {
+      "n": 8,
+      "win": 5,
+      "draw": 0,
+      "loss": 1,
+      "unresolved": 2,
+      "complete_opening_pairs": 2,
+      "pawn_drop_mates_excluded": 0,
+      "win_rate": null,
+      "score_rate": null,
+      "score_rate_bounds": [
+        0.625,
+        0.875
+      ],
+      "paired_hoeffding_95": [
+        0,
+        1
+      ]
+    },
+    "custom_depth_counts": {
+      "1": 162,
+      "2": 152,
+      "3": 38
+    },
+    "results": [
+      {
+        "score": 0,
+        "reason": "mate",
+        "custom_side": "sente",
+        "opening": [
+          "8g8f",
+          "5c5d",
+          "3i4h",
+          "6a7b",
+          "3g3f",
+          "2c2d",
+          "2h3h",
+          "5a4b",
+          "4h3i"
+        ],
+        "plies": 65
+      },
+      {
+        "score": null,
+        "reason": "ply_cap",
+        "custom_side": "gote",
+        "opening": [
+          "8g8f",
+          "5c5d",
+          "3i4h",
+          "6a7b",
+          "3g3f",
+          "2c2d",
+          "2h3h",
+          "5a4b",
+          "4h3i"
+        ],
+        "plies": 128
+      },
+      {
+        "score": 1,
+        "reason": "mate",
+        "custom_side": "sente",
+        "opening": [
+          "4i4h",
+          "4a4b",
+          "6i5h",
+          "6a5b",
+          "2g2f",
+          "3c3d"
+        ],
+        "plies": 73
+      },
+      {
+        "score": 1,
+        "reason": "mate",
+        "custom_side": "gote",
+        "opening": [
+          "4i4h",
+          "4a4b",
+          "6i5h",
+          "6a5b",
+          "2g2f",
+          "3c3d"
+        ],
+        "plies": 46
+      },
+      {
+        "score": 1,
+        "reason": "mate",
+        "custom_side": "sente",
+        "opening": [
+          "3i4h",
+          "8b6b",
+          "1i1h",
+          "6a5b",
+          "6i6h",
+          "5b4b",
+          "6h6i",
+          "5a5b",
+          "3g3f",
+          "4b3b",
+          "1g1f",
+          "6b8b"
+        ],
+        "plies": 69
+      },
+      {
+        "score": 1,
+        "reason": "mate",
+        "custom_side": "gote",
+        "opening": [
+          "3i4h",
+          "8b6b",
+          "1i1h",
+          "6a5b",
+          "6i6h",
+          "5b4b",
+          "6h6i",
+          "5a5b",
+          "3g3f",
+          "4b3b",
+          "1g1f",
+          "6b8b"
+        ],
+        "plies": 68
+      },
+      {
+        "score": 1,
+        "reason": "mate",
+        "custom_side": "sente",
+        "opening": [
+          "2g2f",
+          "9c9d",
+          "2h4h",
+          "3a3b",
+          "9g9f",
+          "8b6b",
+          "3i3h",
+          "4a3a",
+          "5g5f",
+          "8c8d",
+          "4h5h"
+        ],
+        "plies": 126
+      },
+      {
+        "score": null,
+        "reason": "ply_cap",
+        "custom_side": "gote",
+        "opening": [
+          "2g2f",
+          "9c9d",
+          "2h4h",
+          "3a3b",
+          "9g9f",
+          "8b6b",
+          "3i3h",
+          "4a3a",
+          "5g5f",
+          "8c8d",
+          "4h5h"
+        ],
+        "plies": 128
+      }
+    ]
+  }
+}

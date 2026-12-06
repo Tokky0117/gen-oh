@@ -18,3 +18,22 @@ node research/shogi/benchmark.cjs \
 評価精度は両者とも数値を取得できるペアのMAE・RMSEを報告する。詰み・探索未完了などで比較対象外となった件数も残す。処理速度はウォームアップ後の中央値・95パーセンタイル。Fairy-Stockfish 側は常駐プロセスへのUSI往復を含む。勝率と得点率は未決着がない場合に算出し、未決着がある場合は得点率の取りうる範囲を示す。信頼区間は先後一組の得点率を一つの観測として計算する。開始局面は固定seedの擬似対局に基づくため、結果はこの条件での比較値。
 
 100万局面は [GitHub Actions](https://github.com/Tokky0117/gen-oh/actions/workflows/shogi-benchmark.yml) が学習データを再生成し、検証済みモデルで測定する。集計は `research/results/shogi-1m.json` に保存し、局面別の評価と全棋譜は実行結果に添付する。
+
+## 探索方式の比較
+
+`--search tactical` は、駒の移動に伴う評価値の差分計算、同一局面の探索結果の再利用、取り・成り・王手への応手の追加探索を試す研究用設定。追加探索の手数は `--quiet-depth` で指定し、その末端で王手がかかっていれば応手をさらに1手読む。通常は `baseline` を使う。対戦だけを再比較する場合は `--matches-only` を指定する。Fairy-Stockfish を共通の相手にして、同じ開始局面から先後を交代する。
+
+```sh
+bench() {
+  node research/shogi/benchmark.cjs --fairy "$work/fairy-stockfish" \
+    --model research/pretrain/models/1m.json \
+    --training-report research/results/pretrain-1m.json --matches-only "$@"
+}
+bench --output "$work/search-baseline.json"
+bench --search tactical --quiet-depth 1 --output "$work/search-tactical-1.json"
+bench --search tactical --quiet-depth 2 --output "$work/search-tactical-2.json"
+bench --search tactical --quiet-depth 2 --against-baseline --openings 4 --max-plies 128 \
+  --output "$work/search-head-to-head.json"
+```
+
+対Fairy-Stockfishの棋譜は [着手評価ツール](../move-audit/README.md) で再採点する。同一機で順番に実行し、処理時間・探索深さと評価損を比較する。直接対戦で手数上限に達した局は未決着として残す。

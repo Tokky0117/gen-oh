@@ -6,6 +6,7 @@ const { performance } = require('node:perf_hooks');
 const { createInterface } = require('node:readline');
 const { parseArgs } = require('node:util');
 const { Fairy } = require('./fairy.cjs');
+const { searchTactical } = require('./tactical.cjs');
 const { initial, legal, advance, inCheck, usi, sfen, evaluator, search, recordPosition, pawnDropMate, MATE } = require('./engine.cjs');
 
 const TEACHER_SHA = '41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99';
@@ -114,7 +115,7 @@ function restriction(illegal, ownMoves) {
   return illegal.length ? ' searchmoves ' + [...ownMoves].join(' ') : '';
 }
 
-async function compareEvaluations(fairy, evaluate, fixtures, settings) {
+async function compareEvaluations(fairy, evaluate, fixtures, settings, choose) {
   const results = [];
   const fixed = new Map();
   for (const { state } of fixtures) {
@@ -132,7 +133,7 @@ async function compareEvaluations(fairy, evaluate, fixtures, settings) {
   for (const { state } of fixtures.slice(0, 4)) {
     evaluate(state);
     await fairy.evaluate(position(state));
-    search(state, evaluate, settings);
+    choose(state, evaluate, settings);
     await fairy.search(position(state), `movetime ${settings.timeMs}`, state.turn);
   }
   for (const { state } of fixtures) {
@@ -140,7 +141,7 @@ async function compareEvaluations(fairy, evaluate, fixtures, settings) {
     await fairy.reset();
     const customStatic = await timed(() => evaluate(state));
     const fairyStatic = await timed(() => fairy.evaluate(notation));
-    const custom = await timed(() => search(state, evaluate, settings));
+    const custom = await timed(() => choose(state, evaluate, settings));
     const { reference, restrict, illegal } = fixed.get(state);
     const teacher = await timed(() => fairy.search(notation, `movetime ${settings.timeMs}${restrict}`, state.turn));
     assert(custom.value.action && !endMoves.has(teacher.value.move), notation);
@@ -170,7 +171,7 @@ async function compareEvaluations(fairy, evaluate, fixtures, settings) {
     positions: results };
 }
 
-async function play(fairy, evaluate, opening, side, settings) {
+async function play(fairy, evaluate, opening, side, settings, choose, opponent) {
   await fairy.reset();
   const moves = [...opening.moves];
   const decisions = [];
@@ -199,9 +200,10 @@ async function play(fairy, evaluate, opening, side, settings) {
     const illegal = await compareLegal(fairy, notation, state, movesForTeacher);
     if (illegal.length) excludedPawnDrops.push({ sfen: sfen(state), moves: illegal });
     const own = side === state.turn;
-    const decision = own ? await timed(() => search(state, evaluate, settings))
+    const localSearch = own ? choose : opponent;
+    const decision = localSearch ? await timed(() => localSearch(state, evaluate, settings))
       : await timed(() => fairy.search(notation, `movetime ${settings.timeMs}${restriction(illegal, movesForTeacher)}`, state.turn));
-    const move = own ? usi(decision.value.action) : decision.value.move;
+    const move = localSearch ? usi(decision.value.action) : decision.value.move;
     if (move === 'resign') {
       result = { winner: -state.turn, reason: 'resignation' };
       break;
@@ -222,7 +224,8 @@ async function play(fairy, evaluate, opening, side, settings) {
   };
   return { custom_side: side === 1 ? 'sente' : 'gote', opening: opening.moves,
     moves, ...result, score: result.winner === null ? null : result.winner === 0 ? 0.5 : Number(result.winner === side),
-    custom: summarize(true), fairy: summarize(false), excluded_pawn_drops: excludedPawnDrops, final_sfen: sfen(state) };
+    custom: summarize(true), [opponent ? 'baseline' : 'fairy']: summarize(false),
+    excluded_pawn_drops: excludedPawnDrops, final_sfen: sfen(state) };
 }
 
 function matches(games) {
@@ -258,8 +261,12 @@ async function main() {
     'openings': { type: 'string', default: '12' }, 'max-plies': { type: 'string', default: '256' },
     'reference-depth': { type: 'string', default: '8' }, 'max-depth': { type: 'string', default: '12' },
     'quiet-depth': { type: 'string', default: '1' }, label: { type: 'string', default: 'search' },
+    search: { type: 'string', default: 'baseline' }, 'matches-only': { type: 'boolean', default: false },
+    'against-baseline': { type: 'boolean', default: false },
   } });
-  for (const name of ['fairy', 'model', 'dataset', 'training-report', 'output']) {
+  const required = ['fairy', 'model', 'training-report', 'output'];
+  if (!values['matches-only']) required.push('dataset');
+  for (const name of required) {
     assert(values[name], `Missing --${name}`);
   }
   const settings = {};
@@ -269,34 +276,50 @@ async function main() {
     settings[name.replace(/-(.)/g, (_, letter) => letter.toUpperCase())] = number;
   }
   assert(['search', 'static'].includes(values.label));
+  assert(['baseline', 'tactical'].includes(values.search));
+  const choose = values.search === 'tactical' ? searchTactical : search;
+  const opponent = values['against-baseline']
+    ? (state, evaluate, settings) => search(state, evaluate, { ...settings, quietDepth: 1 })
+    : null;
+  assert(!opponent || (values['matches-only'] && values.search === 'tactical'),
+    '--against-baseline requires --matches-only --search tactical');
   assert.equal(digest(fs.readFileSync(values.fairy)), TEACHER_SHA);
   const model = readJson(values.model);
   const training = readJson(values['training-report']);
   assert.equal(model.training_positions, training.counts.train_paired);
-  const candidates = samples(settings.evalCount * 2, 12, 107, rng(SEED));
-  const fixtures = await holdout(candidates, values.dataset, training.positions, settings.evalCount);
+  const fixtures = values['matches-only'] ? null
+    : await holdout(samples(settings.evalCount * 2, 12, 107, rng(SEED)), values.dataset, training.positions, settings.evalCount);
   const openings = samples(settings.openings, 6, 7, rng(SEED + 1));
   const evaluate = evaluator(model, values.label);
   const fairy = new Fairy(fs.realpathSync(values.fairy));
   try {
     await fairy.setup();
-    const evaluation = await compareEvaluations(fairy, evaluate, fixtures.selected, settings);
-    console.log(`Compared ${evaluation.n} held-out positions`);
+    let evaluation;
+    if (fixtures) {
+      evaluation = await compareEvaluations(fairy, evaluate, fixtures.selected, settings, choose);
+      console.log(`Compared ${evaluation.n} held-out positions`);
+    } else {
+      for (const { state } of samples(4, 12, 40, rng(SEED + 2))) {
+        choose(state, evaluate, settings);
+        if (opponent) opponent(state, evaluate, settings);
+        else await fairy.search(position(state), `movetime ${settings.timeMs}`, state.turn);
+      }
+    }
     const games = [];
     for (const opening of openings) {
       for (const side of [1, -1]) {
-        const game = await play(fairy, evaluate, opening, side, settings);
+        const game = await play(fairy, evaluate, opening, side, settings, choose, opponent);
         games.push(game);
         console.log(`Game ${games.length}/${2 * openings.length}: ${game.custom_side}, ${game.reason}, score=${game.score}`);
       }
     }
-    const report = { settings, seed: SEED, environment: { platform: process.platform,
+    const report = { settings, search: values.search, opponent: opponent ? 'baseline' : 'fairy', seed: SEED, environment: { platform: process.platform,
       architecture: process.arch, cpu: os.cpus()[0]?.model, node: process.version },
     teacher: { version: 'Fairy-Stockfish 14 LB', nnue: false, threads: 1, hash_mib: 1, sha256: TEACHER_SHA },
     model: { label: values.label, sha256: digest(fs.readFileSync(values.model)),
       dataset_positions: training.positions, training_positions: model.training_positions,
-      dataset_sha256: fixtures.datasetHash },
-    holdout_overlap_excluded: fixtures.excluded, evaluation, match: matches(games) };
+      dataset_sha256: fixtures?.datasetHash },
+    holdout_overlap_excluded: fixtures?.excluded, evaluation, match: matches(games) };
     const temporary = values.output + '.tmp';
     fs.writeFileSync(temporary, JSON.stringify(report, null, 2) + '\n');
     fs.renameSync(temporary, values.output);

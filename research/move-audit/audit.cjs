@@ -91,6 +91,7 @@ async function main() {
   for (const name of ['fairy', 'model', 'match', 'output']) assert(values[name], `Missing --${name}`);
   const depth = Number(values.depth);
   const match = readJson(values.match);
+  assert(!match.opponent || match.opponent === 'fairy', 'Move audit expects a match against Fairy-Stockfish');
   const limit = Number(values.limit ?? match.match.n);
   assert(Number.isSafeInteger(depth) && depth > 0 && Number.isSafeInteger(limit) && limit > 0);
   assert.equal(sha256(values.fairy), TEACHER_SHA);
