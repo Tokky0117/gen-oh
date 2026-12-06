@@ -93,3 +93,12 @@ taskset -c 2 node research/shogi/budget.cjs \
 ### iPhoneの応答時間
 
 iPhoneのSafariで [試作環境の計測ページ](https://tokky0117.github.io/gen-oh/test/shogi-latency.html) を開き、「計測する」を押す。同じ通常将棋AIをWeb Workerで動かし、固定12局面について50・200・500msの各予算を測る。表示する応答時間は、Workerへの送信から指し手の受信まで。アプリの描画や通信を含む対局全体の時間は別途確認する。結果は端末内に表示し、必要に応じて「結果をコピー」で共有する。
+
+### 玉の安全性補正（研究用・未採用）
+
+`node --test research/shogi/king-safety.test.cjs` で反転対称性と固定深さの予備試験を再現する。教師による独立採点は以下の2組で実行する。従来の1.5秒探索と補正あり1.5秒探索を同じ条件で比較する。既定のAIは変更しない。
+
+```sh
+node research/shogi/king-safety-quality.cjs "$work/fairy-stockfish" research/pretrain/models/1m.json "$work/safety-sample1.json" 1
+node research/shogi/king-safety-quality.cjs "$work/fairy-stockfish" research/pretrain/models/1m.json "$work/safety-sample2.json" 2
+```

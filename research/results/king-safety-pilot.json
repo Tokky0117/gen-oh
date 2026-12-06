@@ -1,0 +1,75 @@
+{
+  "source": "compared-ai-match.json.gz",
+  "model_sha256": "5aca018c6b09ffc5d34c5e28d5f490d5407e2361e1a1997acec830da08a9c44a",
+  "runtime": "V8 isolated JS, original engine source with module adapters; not native Node or teacher executable",
+  "summary": {
+    "custom": {
+      "turns": 66,
+      "numeric": 61,
+      "mean_loss_cp": 192.55737704918033,
+      "loss_400cp": 9,
+      "loss_800cp": 2,
+      "top1": 15,
+      "teacher_in_custom_top3": 28
+    },
+    "teacher": {
+      "turns": 67,
+      "numeric": 62,
+      "mean_loss_cp": 68.75806451612904,
+      "loss_400cp": 3,
+      "loss_800cp": 1
+    }
+  },
+  "experiment": {
+    "settings": {
+      "maxDepth": 2,
+      "quietDepth": 0,
+      "weight": 1
+    },
+    "symmetry_and_zero_weight_checks": 64,
+    "baseline_top1": 1,
+    "experimental_top1": 1,
+    "rows": [
+      {
+        "game": 1,
+        "ply": 55,
+        "sfen": "ln2k2nl/3r1g3/ppp2p+b2/6p1p/7p1/2P2P3/PP2P1PPP/2KP1S3/4G2NL b GSPrbg2snlp 55",
+        "teacher": "S*8h",
+        "baseline": "S*5d",
+        "experimental": "7h6i"
+      },
+      {
+        "game": 1,
+        "ply": 49,
+        "sfen": "lns1kg1nl/1r7/pppG1p+b2/6p1p/7p1/2P2P3/PP2P1PPP/2KP1S3/4G2NL b G2SPrbnlp 49",
+        "teacher": "S*8i",
+        "baseline": "G*5c",
+        "experimental": "G*5c"
+      },
+      {
+        "game": 1,
+        "ply": 19,
+        "sfen": "lnsgkg1nl/1r3s3/pppppp3/6ppp/9/2P2P1B1/PP1nP1PPP/1S1R1S3/L+bG1KG1NL b p 19",
+        "teacher": "6h6g",
+        "baseline": "6h6g",
+        "experimental": "6h6g"
+      },
+      {
+        "game": 2,
+        "ply": 50,
+        "sfen": "4k3l/3srg1s1/1+Bppp2p1/p4pGbp/7N1/2P6/PKSP1P1PP/4R4/LN1G1GS1L w 2NL4Pp 50",
+        "teacher": "P*3c",
+        "baseline": "P*8f",
+        "experimental": "P*8f"
+      },
+      {
+        "game": 2,
+        "ply": 64,
+        "sfen": "3G1k2l/3sG4/1+Bppp2p1/5p1bp/p8/2P6/PK1P1P1PP/4R4/LN1G1GS1L w RS2NL5Psn 64",
+        "teacher": "4a3a",
+        "baseline": "4a5b",
+        "experimental": "4a5b"
+      }
+    ]
+  }
+}
