@@ -61,6 +61,21 @@ node research/shogi/quality.cjs "$work/fairy-stockfish" \
 
 学習外64局面から機械的に選んだ重複のない24局面ずつの2組で、従来200ms、従来1500ms、新探索1500msを比較する。候補の順位表示用の複数候補探索はこの単独着手の比較に含めない。各方式が選んだ手に限定して教師の深さ8で再探索する。
 
+### 対戦の着手ごとに両AIの読みを比較
+
+[棋譜比較ページ](https://tokky0117.github.io/gen-oh/test/shogi-review.html)では、着手前の同一盤面を教師AIと自作AIで再解析した結果を並べる。実戦の着手、教師による着手自体の評価、両AIの上位候補の評価値と読み筋を手数ごとに確認できる。対戦時の思考設定と比較用の再解析設定はページ上部に表示する。
+
+```sh
+node research/shogi/benchmark.cjs --fairy "$work/fairy-stockfish" --model research/pretrain/models/1m.json \
+  --training-report research/results/pretrain-1m.json --matches-only --startpos \
+  --time-ms 1500 --fairy-time-ms 50 --output "$work/compared-match.json"
+node research/shogi/review/run.cjs "$work/fairy-stockfish" research/pretrain/models/1m.json \
+  "$work/compared-match.json" "$work/compared-review.json"
+node research/shogi/review/build.cjs "$work/compared-review.json" "$work/shogi-review.html"
+```
+
+初期局面から先後を交代して2局を行う。比較用の教師AIは深さ8を上限とするMultiPV、自作AIは1秒の候補解析。評価の正負は先手視点にそろえる。教師AIの上位候補から外れた実戦の手は、同じ深さを目標に着手を固定して再採点する。候補が3手未満の局面は合法手数に応じて表示する。
+
 ### 従来の思考時間試験
 
 100万局面ベンチマークで既に確保した学習外の通常将棋64局面を [固定データ](budget-positions.json) から読む。従来の探索と同じ候補・延長条件で、差分評価と同一局面の探索結果の再利用を個別に切り替える。各方式を50・200・500msで試す。探索結果を再利用するときは残り深さも一致させる。

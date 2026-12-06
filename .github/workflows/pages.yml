@@ -42,6 +42,11 @@ jobs:
           if test -f preview/research/shogi/mobile/build.cjs; then
             node preview/research/shogi/mobile/build.cjs public/test/shogi-latency.html
           fi
+      - name: Publish the annotated AI match on the preview path
+        run: |
+          if test -f preview/research/results/compared-ai-match.json.gz; then
+            node preview/research/shogi/review/build.cjs preview/research/results/compared-ai-match.json.gz public/test/shogi-review.html
+          fi
       - name: Validate and publish independent transformation tool
         run: |
           node tools-source/tools/transform/test.cjs tools-source/tools/transform/index.html

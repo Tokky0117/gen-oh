@@ -68,6 +68,36 @@ class Fairy {
     return { move: lines.at(-1).split(' ')[1], ...scores.at(-1) };
   }
 
+  async candidates(position, depth, turn, moves, count = 3) {
+    count = Math.min(count, moves.length);
+    if (!count) return { depth: 0, candidates: [] };
+    await this.reset();
+    await this.request([`setoption name MultiPV value ${count}`, 'isready'], 'readyok');
+    try {
+      const lines = await this.request([position, `go depth ${depth} searchmoves ${moves.join(' ')}`], 'bestmove ');
+      const byDepth = new Map();
+      for (const line of lines) {
+        const match = line.match(/^info depth (\d+).*?\bmultipv (\d+) score (cp|mate) ([+-]?\d+) (?!lowerbound|upperbound).*?\bpv (.+)$/);
+        if (!match) continue;
+        const [, level, rank, type, raw, pvText] = match;
+        const score = turn * Number(raw);
+        const pv = pvText.trim().split(/\s+/);
+        const group = byDepth.get(Number(level)) ?? new Map();
+        group.set(Number(rank), { move: pv[0], pv,
+          evaluation: type === 'cp' ? { type, value: score }
+            : { type, winner: score > 0 ? 'sente' : 'gote', moves: Math.abs(score) } });
+        byDepth.set(Number(level), group);
+      }
+      const selected = Array.from(byDepth.keys()).sort((a, b) => b - a)
+        .find(level => byDepth.get(level).size === count);
+      assert(selected, `No complete MultiPV at ${position}: ${lines.slice(-6).join('\n')}`);
+      const entries = byDepth.get(selected);
+      return { depth: selected, candidates: Array.from({ length: count }, (_, i) => entries.get(i + 1)) };
+    } finally {
+      await this.request(['setoption name MultiPV value 1', 'isready'], 'readyok');
+    }
+  }
+
   close() {
     this.process.kill();
     this.lines.close();

@@ -264,6 +264,7 @@ async function main() {
     search: { type: 'string', default: 'baseline' }, 'matches-only': { type: 'boolean', default: false },
     'against-baseline': { type: 'boolean', default: false },
     'fairy-time-ms': { type: 'string' },
+    startpos: { type: 'boolean', default: false },
   } });
   const required = ['fairy', 'model', 'training-report', 'output'];
   if (!values['matches-only']) required.push('dataset');
@@ -296,7 +297,9 @@ async function main() {
   assert.equal(model.training_positions, training.counts.train_paired);
   const fixtures = values['matches-only'] ? null
     : await holdout(samples(settings.evalCount * 2, 12, 107, rng(SEED)), values.dataset, training.positions, settings.evalCount);
-  const openings = samples(settings.openings, 6, 7, rng(SEED + 1));
+  if (values.startpos) settings.openings = 1;
+  const openings = values.startpos ? [{ state: initial(), moves: [] }]
+    : samples(settings.openings, 6, 7, rng(SEED + 1));
   const evaluate = evaluator(model, values.label);
   const fairy = new Fairy(fs.realpathSync(values.fairy));
   try {

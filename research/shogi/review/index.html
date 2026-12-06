@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幻王 AI対戦の棋譜と候補手</title>
+<style>
+  :root{font-family:system-ui,sans-serif;color-scheme:light dark;}
+  body{max-width:62rem;margin:0 auto;padding:1rem;}
+  h1{font-size:1.5rem;margin:.25rem 0;}
+  h2{font-size:1.1rem;margin:.3rem 0;}
+  .controls{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.75rem 0;}
+  button,select{font:inherit;min-height:44px;}
+  .layout{display:grid;gap:1rem;grid-template-columns:minmax(15rem,22rem) minmax(0,1fr);}
+  #board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:1px solid #72522d;background:#edd09a;color:#23190e;}
+  #board div{aspect-ratio:1;display:grid;place-items:center;border:1px solid #ad8e62;box-sizing:border-box;font-size:clamp(.95rem,4.5vw,1.4rem);}
+  #board .played{background:#91c7bb;}
+  #board .gote{transform:rotate(180deg);}
+  .hand{margin:.35rem 0;min-height:1.4em;}
+  .engines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;}
+  section{border:1px solid GrayText;border-radius:.5rem;padding:.65rem;min-width:0;}
+  .score{font-weight:bold;white-space:nowrap;}
+  ol{padding-inline-start:1.35rem;}
+  li{margin-bottom:.7rem;}
+  .line{font-size:.86rem;line-height:1.5;overflow-wrap:anywhere;}
+  @media(max-width:720px){.layout{grid-template-columns:1fr;} #board{max-width:24rem;} }
+  @media(max-width:350px){.engines{grid-template-columns:1fr;} }
+</style>
+<h1>幻王 AI対戦の棋譜と候補手</h1>
+<p id="condition"></p>
+<div class="controls">
+  <label>対局 <select id="game"></select></label>
+  <button id="prev" type="button">前の手</button>
+  <label>手数 <select id="ply"></select></label>
+  <button id="next" type="button">次の手</button>
+</div>
+<div class="layout">
+  <div>
+    <p id="gote-hand" class="hand"></p>
+    <div id="board" aria-label="着手前の盤面"></div>
+    <p id="sente-hand" class="hand"></p>
+    <p id="played" aria-live="polite"></p>
+  </div>
+  <div>
+    <div class="engines">
+      <section><h2>教師AI</h2><div id="teacher"></div></section>
+      <section><h2>自作AI</h2><div id="custom"></div></section>
+    </div>
+    <p>評価値は先手有利がプラスです。両AIの探索条件と評価の尺度は異なります。</p>
+  </div>
+</div>
+<script type="application/json" id="report">__MATCH_REPORT__</script>
+<script>
+'use strict';
+const report=JSON.parse(document.getElementById('report').textContent);
+const $=id=>document.getElementById(id);
+const gameSelect=$('game'), plySelect=$('ply');
+const names={p:'歩',l:'香',n:'桂',s:'銀',g:'金',b:'角',r:'飛',k:'玉',
+  '+p':'と','+l':'杏','+n':'圭','+s':'全','+b':'馬','+r':'龍'};
+const sideName=side=>side==='sente'?'先手':'後手';
+const sign=n=>n>0?'+'+n:String(n);
+function evaluation(s) {
+  if(!s) return '評価なし';
+  if(s.type==='cp') return sign(s.value)+' cp';
+  return s.plies===undefined ? sideName(s.winner)+'が詰ませる'
+    : sideName(s.winner)+'が詰ませる（'+s.plies+'手）';
+}
+function option(select,value,label) {
+  const el=document.createElement('option');el.value=value;el.textContent=label;select.append(el);
+}
+function board(position) {
+  const [grid,,hands]=position.sfen.split(' ');
+  const squares=grid.match(/\+?[a-z]|[1-9]/gi).flatMap(token=>/^[1-9]$/.test(token)?Array(Number(token)).fill(''):token);
+  const square=index=>`${9-index%9}${'abcdefghi'[Math.floor(index/9)]}`;
+  const highlight=position.played.move.match(/[1-9][a-i]/g)??[];
+  const elements=squares.map((piece,i)=>{
+    const cell=document.createElement('div');
+    if(highlight.includes(square(i)))cell.classList.add('played');
+    const content=document.createElement('span');
+    content.textContent=names[piece.toLowerCase()]??'';
+    if(piece && piece===piece.toLowerCase())content.classList.add('gote');
+    cell.append(content);
+    return cell;
+  });
+  $('board').replaceChildren(...elements);
+  const hold=Array.from(hands.matchAll(/(\d*)([PLNSGBR])/gi));
+  for(const [key,upper,who] of [['sente-hand',true,'先手'],['gote-hand',false,'後手']]){
+    $(key).textContent=who+'持駒 '+(hold.filter(([,n,p])=>(p===p.toUpperCase())===upper)
+      .map(([,n,p])=>names[p.toLowerCase()]+n).join(' ')||'なし');
+  }
+}
+function engine(id,result,played) {
+  const line=document.createElement('p');
+  line.className='score';
+  line.textContent=evaluation(result.candidates[0]?.evaluation)+'　深さ '+result.depth;
+  const list=document.createElement('ol');
+  for(const candidate of result.candidates){
+    const item=document.createElement('li');
+    const heading=document.createElement('strong');
+    heading.textContent=candidate.label+' '+evaluation(candidate.evaluation)+(candidate.move===played?' ・実戦':'');
+    const pv=document.createElement('div');pv.className='line';
+    pv.textContent=candidate.pv_labels.join(' → ')+(candidate.pv_truncated?' …':'');
+    item.append(heading,pv);list.append(item);
+  }
+  $(id).replaceChildren(line,list);
+}
+function show() {
+  const game=report.games[Number(gameSelect.value)];
+  const index=Number(plySelect.value);
+  const p=game.positions[index];
+  board(p);
+  const actor={teacher:'教師AI',custom:'自作AI',opening:'指定の序盤手順'}[p.actor];
+  const loss=p.played.teacher_loss_cp;
+  $('played').textContent=`${p.ply}手目　${actor}：${p.played.label}｜教師の着手評価 ${evaluation(p.played.teacher_evaluation)}`
+    +(loss===null?'':`（教師の第1候補を基準とした評価損 ${loss} cp）`);
+  engine('teacher',p.teacher,p.played.move);
+  engine('custom',p.custom,p.played.move);
+  $('prev').disabled=index===0;
+  $('next').disabled=index+1===game.positions.length;
+}
+function selectGame() {
+  const game=report.games[Number(gameSelect.value)];
+  plySelect.replaceChildren();
+  game.positions.forEach((p,i)=>option(plySelect,i,`${p.ply}手目 ${p.played.label}`));
+  show();
+}
+report.games.forEach((game,i)=>option(gameSelect,i,`第${i+1}局（自作AIが${sideName(game.custom_side)}・${game.score===1?'勝ち':game.score===0?'負け':game.score===0.5?'引き分け':'未決着'}）`));
+$('condition').textContent=`通常将棋。対戦は自作AI ${report.match_settings.timeMs}ms、教師AI ${report.match_settings.fairyTimeMs??report.match_settings.timeMs}ms。着手前の再解析は自作AI ${report.analysis.custom_budget_ms}ms、教師AIは深さ${report.analysis.teacher_target_depth}まで。`;
+gameSelect.addEventListener('change',selectGame);
+plySelect.addEventListener('change',show);
+$('prev').addEventListener('click',()=>{plySelect.selectedIndex--;show()});
+$('next').addEventListener('click',()=>{plySelect.selectedIndex++;show()});
+selectGame();
+</script>
+</html>
