@@ -1,7 +1,11 @@
 name: Publish GEN-OH
 on:
   push:
-    branches: [main, develop, transform-tool]
+    branches: [main, develop]
+  workflow_run:
+    workflows: [Validate transformation tool]
+    branches: [transform-tool]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
