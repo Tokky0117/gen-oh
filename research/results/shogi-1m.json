@@ -1,0 +1,104 @@
+{
+  "settings": {
+    "timeMs": 50,
+    "evalCount": 64,
+    "openings": 12,
+    "maxPlies": 256,
+    "referenceDepth": 8,
+    "maxDepth": 12,
+    "quietDepth": 1
+  },
+  "seed": 20261206,
+  "environment": {
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "node": "v24.22.3"
+  },
+  "teacher": {
+    "version": "Fairy-Stockfish 14 LB",
+    "nnue": false,
+    "threads": 1,
+    "hash_mib": 1,
+    "sha256": "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99"
+  },
+  "model": {
+    "label": "search",
+    "sha256": "5aca018c6b09ffc5d34c5e28d5f490d5407e2361e1a1997acec830da08a9c44a",
+    "dataset_positions": 1000000,
+    "training_positions": 725440,
+    "dataset_sha256": "85f4c1c45442fe68441abae2f104396f555889fd4b8edc2ffd6133e9f3fb7c2f"
+  },
+  "holdout_overlap_excluded": 0,
+  "evaluation": {
+    "n": 64,
+    "reference_mates": 2,
+    "pawn_drop_mates_excluded": 0,
+    "fairy_static_missing": 2,
+    "search_pair_excluded": 0,
+    "versus_reference": {
+      "custom_static": {
+        "n": 60,
+        "mae_cp": 561.76,
+        "rmse_cp": 751.021
+      },
+      "fairy_static": {
+        "n": 60,
+        "mae_cp": 576.1,
+        "rmse_cp": 854.39
+      },
+      "custom_search": {
+        "n": 62,
+        "mae_cp": 610.219,
+        "rmse_cp": 722.038
+      },
+      "fairy_search": {
+        "n": 62,
+        "mae_cp": 105.742,
+        "rmse_cp": 173.992
+      }
+    },
+    "latency": {
+      "custom_static": {
+        "n": 62,
+        "median_ms": 0.006,
+        "p95_ms": 0.015
+      },
+      "fairy_static": {
+        "n": 62,
+        "median_ms": 0.18,
+        "p95_ms": 0.206
+      },
+      "custom_search": {
+        "n": 64,
+        "median_ms": 50.156,
+        "p95_ms": 50.428
+      },
+      "fairy_search": {
+        "n": 64,
+        "median_ms": 51.657,
+        "p95_ms": 54.521
+      }
+    }
+  },
+  "match": {
+    "n": 24,
+    "win": 0,
+    "draw": 0,
+    "loss": 24,
+    "unresolved": 0,
+    "complete_opening_pairs": 12,
+    "pawn_drop_mates_excluded": 0,
+    "win_rate": 0,
+    "score_rate": 0,
+    "score_rate_bounds": [
+      0,
+      0
+    ],
+    "paired_hoeffding_95": [
+      0,
+      0.392
+    ]
+  },
+  "workflow_run": "https://github.com/Tokky0117/gen-oh/actions/runs/47591182021"
+}
