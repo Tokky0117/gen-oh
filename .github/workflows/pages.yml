@@ -1,4 +1,7 @@
 name: Publish GEN-OH
+# Keep this workflow identical on main and develop. The default-branch
+# workflow_run event also publishes the tested integrated preview, never the
+# old prototype. Production assets still come exclusively from main.
 on:
   push:
     branches: [main, develop]
@@ -17,7 +20,8 @@ concurrency:
 jobs:
   build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    # Match the validated Playwright 1.56.1 environment; ubuntu-latest moved to 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,11 +46,60 @@ jobs:
           if test -f preview/research/shogi/mobile/build.cjs; then
             node preview/research/shogi/mobile/build.cjs public/test/shogi-latency.html
           fi
+      - name: Test and publish the selectable shogi arena
+        run: |
+          node --test preview/research/shogi/arena/worker.test.cjs
+          node preview/research/shogi/arena/build.cjs public/test/shogi-arena.html
+          node preview/research/shogi/mobile/build.cjs public/test/shogi-match.html --match
+      - name: Publish isolated browser compatibility diagnostic (no engine)
+        run: |
+          mkdir -p public/test/teacher-probe
+          cp preview/research/wasm/isolation/{index.html,sw.js,shared-worker.js} public/test/teacher-probe/
+      - name: Publish the annotated AI match on the preview path
+        run: |
+          if test -f preview/research/results/compared-ai-match.json.gz; then
+            node preview/research/shogi/review/build.cjs preview/research/results/compared-ai-match.json.gz public/test/shogi-review.html
+          fi
       - name: Validate and publish independent transformation tool
         run: |
           node tools-source/tools/transform/test.cjs tools-source/tools/transform/index.html
           mkdir -p public/tools/transform
           cp tools-source/tools/transform/index.html public/tools/transform/index.html
+      - name: Detect authorized integrated edition
+        id: integrated
+        run: |
+          # D23: never silently replace the integrated preview with the legacy build.
+          test -f preview/research/wasm/integrated-release-approval.json
+          node -e "const a=require('./preview/research/wasm/integrated-release-approval.json');require('node:assert/strict').ok(a.approved&&a.decision==='D23'&&a.branch==='develop'&&a.license==='GPL-3.0-only'&&!a.mainApproved)"
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.integrated.outputs.enabled == 'true'
+        with:
+          node-version: '22'
+      - name: Build, verify and install the approved integrated development edition
+        if: steps.integrated.outputs.enabled == 'true'
+        run: |
+          curl -fL --retry 2 -o /tmp/genoh-upstream.tar.gz https://github.com/fairy-stockfish/fairy-stockfish.wasm/archive/b2e693ef1e111233ce3fb40685921708b3276ed6.tar.gz
+          bash preview/research/wasm/rebuild-upstream.sh /tmp/genoh-upstream.tar.gz /tmp/genoh-engine
+          cd preview/research/wasm
+          npm install --ignore-scripts --no-audit --no-fund --no-save fairy-stockfish-nnue.wasm@1.1.12 playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+          cd ../../..
+          node preview/research/wasm/genoh-unit.test.cjs
+          node preview/research/wasm/genoh-stage.cjs preview/research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/genoh-upstream.tar.gz /tmp/genoh-engine --approved > /tmp/genoh-approved-stage.json
+          stage_root=$(node -p "require('/tmp/genoh-approved-stage.json').root")
+          node preview/research/wasm/genoh-pages-dry-run.cjs "$stage_root/manifest.json" stable preview tools-source
+          node preview/research/wasm/genoh-browser-test.cjs "$stage_root/manifest.json" /tmp/genoh-approved-report.json --keep
+          node preview/research/wasm/genoh-install-approved.cjs "$stage_root/manifest.json" /tmp/genoh-approved-report.json public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.integrated.outputs.enabled == 'true'
+        with:
+          name: approved-integrated-test-report
+          path: |
+            /tmp/genoh-approved-report.json
+            /tmp/genoh-approved-stage.json
+            /tmp/genoh-engine/rebuild-report.json
+          if-no-files-found: warn
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
