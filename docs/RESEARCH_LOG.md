@@ -285,3 +285,6 @@ Public化直後のPagesジョブ47611464098はconfigure-pagesでNot Found。ユ�
 生成HTML・全スクリプトの構文、抽出ルール初期合法手30件、旧探索除外を確認。統合版のモック・両ブラウザ実対戦テスト追加、結果未確認。試験パッケージにGPL文書・著作権・上流ソース・統合ソース候補とHTML再生成照合を用意。配布条件は未確定のため公開配信なし。
 
 追記: 統合試験ステージの標準出力とmanifest.jsonのmodeを一致させる修正を追加。新規CI結果未確認。
+
+## 統合試験成功・引き継ぎ（2026-12-06）
+[CI 47611969570](https://github.com/Tokky0117/gen-oh/actions/runs/47611969570)全ステップ成功。初回CPU着手とモード切替、通常評価1回、幻王19魔法候補・105評価呼び出し、Chromium 970ms、WebKit 1847ms。初回失敗47611939256の後、manifest修正で成功。実測 [JSON](../research/results/genoh-integration-first-pass.json)。iPhone・完全対局・統合版オフライン未確認。Pages 47611969522成功、エンジン未配信。最新引き継ぎは [HANDOFF.md](HANDOFF.md)。

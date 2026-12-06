@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-06",
+  "commit": "9d18892bd22c2215aea97e99e1006a07c32ae3b6",
+  "runId": 47611969570,
+  "jobId": 145963448946,
+  "unit": {
+    "normalCalls": 1,
+    "magicActions": 19,
+    "magicCalls": 105
+  },
+  "chromium": {
+    "pass": true,
+    "normalCalls": 1,
+    "normalMove": {
+      "kind": "move",
+      "src": 24,
+      "dst": 33,
+      "promote": false
+    },
+    "magicActions": 19,
+    "magicCalls": 105,
+    "genohMove": {
+      "kind": "magic",
+      "dst": 64
+    },
+    "genohMs": 970
+  },
+  "webkit": {
+    "pass": true,
+    "normalCalls": 1,
+    "normalMove": {
+      "kind": "move",
+      "src": 24,
+      "dst": 33,
+      "promote": false
+    },
+    "magicActions": 19,
+    "magicCalls": 105,
+    "genohMove": {
+      "kind": "magic",
+      "dst": 64
+    },
+    "genohMs": 1847
+  },
+  "scope": "CIの初回CPU応答・通常将棋および暫定幻王。実機・完全対局・統合版オフラインの証明ではない。",
+  "pagesRunId": 47611969522,
+  "pagesConclusion": "success",
+  "enginePublicDeployment": false
+}

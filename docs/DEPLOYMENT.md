@@ -1,7 +1,7 @@
 # 公開・運用手順
 
 ## 現行（D20）
-2026-12-06にPublic化をAPIで確認。Cloudflareは中止。GitHub Pages無料運用を復元する。詳細は [運用方針](OPERATING_POLICY.md)。developの旧Pagesワークフローを復元。Pages設定・URL復旧未確認。外部エンジン配信は含まない。main未変更。
+2026-12-06にPublic化をAPIで確認。Cloudflareは中止。GitHub Pages無料運用を復元する。詳細は [運用方針](OPERATING_POLICY.md)。developの旧Pagesワークフローを復元。Pages再設定・再配信成功（47611464098 attempt 2、47611969522）。実機表示未確認。外部エンジン配信は含まない。main未変更。
 
 リポジトリ: Tokky0117/gen-oh。公開GitHub Pagesであり、アクセスをユーザー本人に限定していない。
 
