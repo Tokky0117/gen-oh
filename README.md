@@ -10,6 +10,8 @@
 - GitHub Actionsによる公開。ゲームの本番反映は明示承認後のみ。
 - GitHub Pagesは公開サイトであり、個人専用アクセス制御ではない。
 
+- [変身確率調整ツール](https://tokky0117.github.io/gen-oh/tools/transform/) — transform-tool（独立ページ）
+
 ## 開発資料
 - [AGENTS.md](AGENTS.md)：開発遵守事項・承認条件
 - [CHANGELOG.md](CHANGELOG.md)：変更履歴

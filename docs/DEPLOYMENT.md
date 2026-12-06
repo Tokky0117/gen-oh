@@ -24,3 +24,6 @@ develop へコミット → Actions の Publish GEN-OH を確認 → 試作URL�
 公開ジョブ成功後、両URLの表示・PWA・データ分離を実機検証する。
 不具合時は承認済みコミットとの差分を確認し、必要ならmainをrevertして再公開する。force pushや削除を安易に行わない。
 ブランチ保護・承認の強制機構は未確認。現在の承認制は開発運用と公開ゲートによる。
+
+## 独立した変身確率調整ツール（2026-12-06）
+専用ブランチ [transform-tool](https://github.com/Tokky0117/gen-oh/tree/transform-tool)。公開URL: https://tokky0117.github.io/gen-oh/tools/transform/ 。共通Pagesワークフローでmain/develop/transform-toolを取得し、ツールの確率テスト後に別パスへコピーする。ゲームのindex.htmlと本番公開ゲートは変更しない。試作のCPUレイテンシ計測ページも存在する場合は全公開で維持する。ツールの初期値はHTML修正版と同じ暫定値。盤面の合法性は手動NG指定。実機確認は未実施。

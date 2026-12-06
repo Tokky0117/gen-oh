@@ -1,7 +1,7 @@
 name: Publish GEN-OH
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, transform-tool]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,14 +24,24 @@ jobs:
           ref: develop
           path: preview
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: transform-tool
+          path: tools-source
+          persist-credentials: false
       - uses: actions/configure-pages@v5
       - name: Prepare separate PWA environments
         run: python3 stable/scripts/build_pages.py stable preview public
-      - name: Build the CPU latency probe for the preview environment
-        if: github.ref == 'refs/heads/develop'
+      - name: Preserve the CPU latency probe
         run: |
-          node preview/research/shogi/mobile/build.cjs public/test/shogi-latency.html
-          node preview/research/shogi/mobile/build.cjs public/test/shogi-match.html --match
+          if test -f preview/research/shogi/mobile/build.cjs; then
+            node preview/research/shogi/mobile/build.cjs public/test/shogi-latency.html
+          fi
+      - name: Validate and publish independent transformation tool
+        run: |
+          node tools-source/tools/transform/test.cjs tools-source/tools/transform/index.html
+          mkdir -p public/tools/transform
+          cp tools-source/tools/transform/index.html public/tools/transform/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
