@@ -38,6 +38,9 @@ jobs:
         run: |
           node --test research/wasm/teacher-client.test.cjs
           node research/wasm/arena-wasm-test.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/wasm-arena-report.json
+      - name: Compare native and WASM teachers on fixed positions
+        if: always()
+        run: node research/wasm/compare-teachers.cjs /tmp/fairy-stockfish research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/teacher-comparison.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -46,4 +49,5 @@ jobs:
             /tmp/wasm-report.json
             /tmp/arena-report.json
             /tmp/wasm-arena-report.json
+            /tmp/teacher-comparison.json
           if-no-files-found: warn

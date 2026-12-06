@@ -27,3 +27,5 @@ GPLv3: 公開WASMの対応ソース・ビルド手順・ライセンス表示等
 ## WASM対戦研究（公開しない）
 
 修正後の[CI](https://github.com/Tokky0117/gen-oh/actions/runs/47605124373)成功。WASMの同等性・iPhone実機は未確認。研究用サーバーは127.0.0.1に限定し、直接COOP/COEPを付与する。既存の対戦画面にWASM教師モードを追加し、公開ビルドでは選択不可のまま。実行: `node research/wasm/arena-server.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm`。ブラウザで http://127.0.0.1:18766/ 。自動試験: `node research/wasm/arena-wasm-test.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/wasm-arena-report.json`。この新規対戦試験はCI結果待ち。
+
+追記: [実対戦試験CI](https://github.com/Tokky0117/gen-oh/actions/runs/47605373496)成功。教師間の固定25局面比較は `compare-teachers.cjs NATIVE PACKAGE_DIR OUTPUT` で実行。実行結果待ち。[公開条件案](PUBLISH_PLAN.md)は未承認。
