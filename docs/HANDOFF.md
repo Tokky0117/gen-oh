@@ -120,3 +120,8 @@
 - ユーザーはChatGPT内で開ける一方、Safari・PWAでは開けないと報告。画面表示のみかCPU応手まで成功したか、Safari/PWAのエラー詳細は未取得。実機の環境依存原因は未特定。
 - 公開CI 47633862607 は両ブラウザで直接arena起動の自己修復試験を通過後、分離不能状態の試験で81!==0となり失敗、公開なし。既存テンプレートが起動前に81個の盤セルDOMを生成することを試験が考慮していなかった。mainの非表示は合格していた。
 - 試験は非表示・合法手未初期化・着手なし・CPU停止を検査するよう訂正し、自己修復の成功判定には盤の表示と合法手の初期化を追加。分離不能時の盤をinertにして操作も禁止。既存のスコープ限定互換性診断 /test/teacher-probe/ でSafariの共有メモリとWorkerの往復を確認する。診断結果を取得するまで実機での解決を断定しない。再CI未確認。main変更なし。
+
+## 2026-12-06 iPhone Safari実機・共有メモリ診断成功
+- ユーザー提供の /test/teacher-probe/ 診断結果: iPhone OS 18_7表記、Safari Version/27.2表記（UA申告値、OS実バージョンは未確認）。secureContext=true、isolated=true、sharedArrayBuffer=true、worker.isolated=true、worker.sharedMemory=true、previous=41、value=42、pass=true。
+- 診断用スコープでオリジン間分離と共有メモリのWorker往復が実機成功したことを確認。Safari全体の非対応説は否定できる。対局用スコープのService Worker制御・COOP/COEP付与・起動経路の状態は未確認。PWA実機の互換性およびFairy-Stockfishの実際の探索はこの診断では保証されない。
+- 起動修復版14e32bef0の公開CI 47634963185 は確認時実行中。修復版の公開成功後に /test/ からSafariで起動し、CPU応手まで検証。失敗時は新起動画面の分離/共有メモリ/SW/ホーム画面状態を取得する。今回の変更は診断記録のみ。main、D25/D26のルール・MP要件、CPU設定変更なし。
