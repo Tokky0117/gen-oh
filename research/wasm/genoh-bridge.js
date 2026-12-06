@@ -69,3 +69,9 @@ function applySettings(){
  if(records.length&&!confirm('設定を反映し、新規対局しますか？'))return;
  genohRules[mode]=n;strengths[mode]=n.depth;rules=modeRules();reset();$('settings').open=false;$('settingMsg').textContent='反映済み';
 }
+
+// Explicit update is navigation, not an automatic mid-game reload.
+function checkUpdate(){
+ if(records.length&&!confirm('最新版を確認すると対局を終了します。必要なら先に棋譜を保存してください。'))return;
+ cancelCPU();location.replace('./index.html?repair=1');
+}

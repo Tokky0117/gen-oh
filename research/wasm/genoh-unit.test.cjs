@@ -1,7 +1,7 @@
 require('./teacher-client.test.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {build}=require('./genoh-build.cjs');
-const html=build(),sandbox={performance,console,module:{exports:{}}};
+const html=build();assert.match(html,/id="appVersion">v\d+\.\d+\.\d+ TEST/);assert(html.includes('id="appBuild">__APP_BUILD__'));const sandbox={performance,console,module:{exports:{}}};
 vm.createContext(sandbox);
 for(const m of html.matchAll(/<script(?: id="engine")?>([\s\S]*?)<\/script>/g)){if(m[1].includes("const E=Shogi,$="))continue;vm.runInContext(m[1],sandbox);}
 const E=sandbox.Shogi,G=sandbox.GenOhFairy,sfen=vm.runInContext('sfen',sandbox);

@@ -23,7 +23,14 @@ function buildPackage(dir,pkg,source,dest,fromSource=false){
  }
  for(const name of ['teacher-client.js','NOTICES.html'])fs.copyFileSync(path.join(dir,name),path.join(dest,name));
  if(fs.existsSync(path.join(dir,'INTEGRATED-LICENSE.txt'))){fs.copyFileSync(path.join(dir,'INTEGRATED-LICENSE.txt'),path.join(dest,'INTEGRATED-LICENSE.txt'));fs.writeFileSync(path.join(dest,'package-provenance.json'),JSON.stringify(p,null,2)+'\n');}
- fs.writeFileSync(path.join(dest,'arena.html'),build(inputs));
+ const arena=build(inputs),appHash=createHash('sha256');
+ appHash.update(arena);
+ for(const name of ['stockfish.js','stockfish.wasm','stockfish.worker.js','teacher-client.js'])appHash.update(name+'\n'+sha(path.join(dest,name))+'\n');
+ appHash.update(fs.readFileSync(path.join(dir,'bootstrap.html')));
+ appHash.update(fs.readFileSync(path.join(dir,'primary-sw.js')));
+ const appBuild=appHash.digest('hex').slice(0,12);
+ assert(arena.includes('__APP_BUILD__'));
+ fs.writeFileSync(path.join(dest,'arena.html'),arena.replace('__APP_BUILD__',appBuild));
  fs.copyFileSync(path.join(dir,'bootstrap.html'),path.join(dest,'index.html'));
  fs.copyFileSync(source,path.join(dest,p.sourceName));
  const sw=fs.readFileSync(path.join(dir,'primary-sw.js'),'utf8'),h=createHash('sha256');

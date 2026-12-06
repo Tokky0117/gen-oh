@@ -65,6 +65,12 @@ async function run(browserType,origin,name){
   }else await page.goto(origin+prefix);
   await page.waitForURL('**/arena.html',{timeout:20000});
   assert(await page.evaluate(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function'));
+  const loadedVersion=await page.locator('#appVersion').textContent(),loadedBuild=await page.locator('#appBuild').textContent();
+  assert.match(loadedVersion,/^v\d+\.\d+\.\d+ TEST$/);assert.match(loadedBuild,/^[a-f0-9]{12}$/);
+  assert(await page.locator('#checkUpdate').isVisible());
+  await page.click('#checkUpdate');
+  await page.waitForURL('**/arena.html',{timeout:30000});
+  assert.equal(await page.locator('#appVersion').textContent(),loadedVersion);assert.equal(await page.locator('#appBuild').textContent(),loadedBuild);
   async function move(page){
    await page.locator('#board button').nth(56).click();await page.locator('#board button').nth(47).click();
    await page.waitForFunction(()=>records.length===2||document.querySelector('#status').textContent.includes('エラー'),{},{timeout:180000});
@@ -150,6 +156,7 @@ async function run(browserType,origin,name){
    await offline.goto(origin+(migration?'/gen-oh/test/index.html':prefix+'index.html'),{waitUntil:'domcontentloaded',timeout:20000});
    await offline.waitForURL('**/arena.html',{timeout:20000});
    await offline.waitForFunction(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function');
+   assert.equal(await offline.locator('#appVersion').textContent(),loadedVersion);assert.equal(await offline.locator('#appBuild').textContent(),loadedBuild);
    await offline.selectOption('#mode','normal');await offline.selectOption('#depth','6');offlineNormal=await move(offline);assert.equal(offlineNormal.search.skill,5);assert.equal(offlineNormal.search.budgetMs,700);
    assert.equal(offlineNormal.mode,'normal');assert.equal(offlineNormal.magicEvaluated,0);
    await offline.selectOption('#mode','genoh');

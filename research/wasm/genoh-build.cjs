@@ -1,5 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const APP_VERSION='0.3.0';
 function cleanTemplate(template){
  const a=template.indexOf('const VALUES=['),b=template.indexOf('function label(',a);
  assert(a>=0&&b>a,'legacy evaluation boundary');
@@ -59,7 +60,10 @@ function sampleOutcome(branches,random=Math.random){
  rep("i<n?'on':''","(i+1)*rules.max/10<=n?'on':''");
  rep('<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">','');
  rep('CPU対戦プロトタイプ','Fairy-Stockfish 統合開発版（試験）');
+ rep('<span class="tag">v0.2.1</span>','<span class="tag" id="appVersion">v'+APP_VERSION+' TEST</span>');
+
  rep('<div class="player" id="enemy">','<section class="panel"><label>対戦形式 <select id="mode"><option value="normal">通常将棋</option><option value="genoh" selected>幻王・将棋重視</option><option value="genoh_magic">幻王・魔法重視</option></select></label><label>CPUの強さ <select id="depth"><option value="4">入門</option><option value="6">初級</option><option value="8" selected>中級</option><option value="10">上級</option><option value="12">最強（現構成）</option></select></label><p class="hint" id="strengthHint"></p><p class="hint">対戦形式の切り替えで新規対局。CPUの強さは次の手から変更できます。</p><a href="./NOTICES.html">オープンソースライセンス</a></section><div class="player" id="enemy">');
+ rep('<a href="./NOTICES.html">オープンソースライセンス</a>','<a href="./NOTICES.html">オープンソースライセンス</a> <button class="btn" id="checkUpdate" type="button">最新版を確認</button><p class="hint">ビルド: <code id="appBuild">__APP_BUILD__</code></p>');
  rep('<label>CPU探索<select id="depth"><option value="1">1手・簡易</option><option value="2" selected>2手・標準</option></select></label>','');
  rep('CPU視点の評価値。通常手と魔法の期待値を比較します。','Fairy-Stockfishの評価は先手正。幻王のみMP込みのCPU視点近似評価を表示。');
  rep('通常の千日手・持将棋判定は未実装。簡易CPU搭載。','王手中の変身は禁止。通常将棋の持将棋判定は未実装。D25/D26統合版（MP・CPUバランスは暫定）。');
@@ -72,11 +76,11 @@ function sampleOutcome(branches,random=Math.random){
  cut("$('decision').textContent=decision?",'function clickSquare(',"$('decision').textContent=showDecision(decision);}\n");
  rep('/*__GENOH_CPU_BRIDGE__*/',bridge);
  rep("function reset(){cancelCPU();s=E.initial(rules);","function reset(){cancelCPU();if($('promotion').open)$('promotion').close();s=E.initial(rules);");
- cut("$('apply').onclick=()=>{","$('export').onclick=", "$('mode').onchange=changeMode;$('depth').onchange=changeStrength;$('apply').onclick=applySettings;");
- rep("version:'0.2',rules,records,finalState:s","version:'fairy-integration-d25-d26',mode,rules,records,finalState:s");
+ cut("$('apply').onclick=()=>{","$('export').onclick=", "$('mode').onchange=changeMode;$('depth').onchange=changeStrength;$('apply').onclick=applySettings;$('checkUpdate').onclick=checkUpdate;");
+ rep("version:'0.2',rules,records,finalState:s","version:'fairy-integration-d25-d26',appVersion:'"+APP_VERSION+"',appBuild:$('appBuild').textContent,mode,rules,records,finalState:s");
  rep("reset();if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});","prepareGame();");
  assert(!template.includes('Shogi.choose(')&&!template.includes('function choose(s,r=DEFAULT)'));
  return template;
 }
-module.exports={build,getInputs,cleanTemplate};
+module.exports={build,getInputs,cleanTemplate,APP_VERSION};
 if(require.main===module){const [dir,out]=process.argv.slice(2);assert(dir&&out);const inputs={};for(const name of ['template','serializer','strategy','bridge'])inputs[name]=fs.readFileSync(path.join(dir,name+'.txt'),'utf8');fs.writeFileSync(out,build(inputs));}

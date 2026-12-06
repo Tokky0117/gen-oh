@@ -36,3 +36,6 @@
 - 原因: transform-toolの検証成功47625902523を受け、既定ブランチmainの旧workflow_runが実行され、公開CI 47625916485が旧試作を配信した。直前の統合版修正公開47625501762は成功済み。develop公開47625858036は独立ツール検証で初回失敗したが再実行（attempt 2）は成功。mainは当時 cda6025b8981d0752246ac40400d3706e8e6dbc7 のまま。
 - 両ブランチのpages.ymlを同一内容に統一し、main/ develop push・成功したtransform-tool workflow_run・手動実行のすべてで同じ公開処理を使用。rootはmain、testはdevelop、toolsはtransform-toolから生成。D23承認ファイルの欠落・不一致はビルド停止（旧版への暗黙フォールバックを禁止）。Ubuntu 24.04、固定上流再コンパイル、GPLソース同梱、Chromium/WebKit試験、実物ハッシュ照合、ルート・調整ツール保護を維持。
 - mainへの変更対象は上記YAML一件のみ。今後公開ワークフローを更新する場合も両ブランチの同期を要する（main変更は別途承認）。今回のCI再公開結果・実機動作は未確認。
+
+## 開発版バージョン管理（2026-12-06）
+- 統合版の動作仕様変更ごとに research/wasm/genoh-build.cjs の APP_VERSION を更新し、CHANGELOG.md に変更内容を記録する。ビルド識別子はパッケージ生成時の内容ハッシュにより自動付与。開発版のみ、main変更は別承認。
