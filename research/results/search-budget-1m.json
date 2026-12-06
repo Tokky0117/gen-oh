@@ -1,0 +1,528 @@
+{
+  "model_sha256": "5aca018c6b09ffc5d34c5e28d5f490d5407e2361e1a1997acec830da08a9c44a",
+  "teacher": {
+    "version": "Fairy-Stockfish 14 LB classical",
+    "sha256": "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99",
+    "depth": 8
+  },
+  "fixture_run": "https://github.com/Tokky0117/gen-oh/actions/runs/47591182021",
+  "positions": 64,
+  "threshold_cp": 400,
+  "environment": {
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "node": "v24.22.3",
+    "timed_cpu_core": 2
+  },
+  "settings": {
+    "maxDepth": 12,
+    "quietDepth": 1
+  },
+  "results": {
+    "baseline": {
+      "50": {
+        "n": 64,
+        "numeric_pairs": 61,
+        "large_losses": 7,
+        "new_mate_against": 1,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 40,
+          "2": 24
+        },
+        "cache_hits": 0,
+        "nodes": 21153,
+        "median_ms": 50.127,
+        "p95_ms": 50.778
+      },
+      "200": {
+        "n": 64,
+        "numeric_pairs": 61,
+        "large_losses": 5,
+        "new_mate_against": 1,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 16,
+          "2": 41,
+          "3": 7
+        },
+        "cache_hits": 0,
+        "nodes": 67543,
+        "median_ms": 200.149,
+        "p95_ms": 200.652
+      },
+      "500": {
+        "n": 64,
+        "numeric_pairs": 62,
+        "large_losses": 3,
+        "new_mate_against": 0,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 3,
+          "2": 42,
+          "3": 19
+        },
+        "cache_hits": 0,
+        "nodes": 144807,
+        "median_ms": 500.201,
+        "p95_ms": 500.782
+      }
+    },
+    "incremental": {
+      "50": {
+        "n": 64,
+        "numeric_pairs": 61,
+        "large_losses": 7,
+        "new_mate_against": 1,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 43,
+          "2": 21
+        },
+        "cache_hits": 0,
+        "nodes": 21197,
+        "median_ms": 50.192,
+        "p95_ms": 50.713
+      },
+      "200": {
+        "n": 64,
+        "numeric_pairs": 61,
+        "large_losses": 5,
+        "new_mate_against": 1,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 16,
+          "2": 40,
+          "3": 8
+        },
+        "cache_hits": 0,
+        "nodes": 67313,
+        "median_ms": 200.203,
+        "p95_ms": 200.714
+      },
+      "500": {
+        "n": 64,
+        "numeric_pairs": 62,
+        "large_losses": 3,
+        "new_mate_against": 0,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 3,
+          "2": 42,
+          "3": 19
+        },
+        "cache_hits": 0,
+        "nodes": 143401,
+        "median_ms": 500.176,
+        "p95_ms": 502.496
+      }
+    },
+    "cache": {
+      "50": {
+        "n": 64,
+        "numeric_pairs": 61,
+        "large_losses": 7,
+        "new_mate_against": 1,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 42,
+          "2": 22
+        },
+        "cache_hits": 0,
+        "nodes": 20320,
+        "median_ms": 50.168,
+        "p95_ms": 51.124
+      },
+      "200": {
+        "n": 64,
+        "numeric_pairs": 61,
+        "large_losses": 5,
+        "new_mate_against": 1,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 16,
+          "2": 40,
+          "3": 8
+        },
+        "cache_hits": 9,
+        "nodes": 65151,
+        "median_ms": 200.17,
+        "p95_ms": 201.069
+      },
+      "500": {
+        "n": 64,
+        "numeric_pairs": 61,
+        "large_losses": 3,
+        "new_mate_against": 1,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 4,
+          "2": 40,
+          "3": 20
+        },
+        "cache_hits": 222,
+        "nodes": 143046,
+        "median_ms": 500.152,
+        "p95_ms": 500.731
+      }
+    },
+    "combined": {
+      "50": {
+        "n": 64,
+        "numeric_pairs": 61,
+        "large_losses": 7,
+        "new_mate_against": 1,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 43,
+          "2": 21
+        },
+        "cache_hits": 0,
+        "nodes": 21280,
+        "median_ms": 50.175,
+        "p95_ms": 50.588
+      },
+      "200": {
+        "n": 64,
+        "numeric_pairs": 61,
+        "large_losses": 5,
+        "new_mate_against": 1,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 16,
+          "2": 43,
+          "3": 5
+        },
+        "cache_hits": 9,
+        "nodes": 66484,
+        "median_ms": 200.222,
+        "p95_ms": 200.643
+      },
+      "500": {
+        "n": 64,
+        "numeric_pairs": 62,
+        "large_losses": 3,
+        "new_mate_against": 0,
+        "missed_mate": 0,
+        "depth_counts": {
+          "1": 3,
+          "2": 41,
+          "3": 20
+        },
+        "cache_hits": 293,
+        "nodes": 144628,
+        "median_ms": 500.222,
+        "p95_ms": 500.616
+      }
+    }
+  },
+  "paired_issue_comparisons": {
+    "baseline": {
+      "versus_own_50ms_at_200ms": {
+        "improved": 3,
+        "worsened": 1,
+        "unchanged": 60,
+        "examples": [
+          {
+            "position": 6,
+            "before": "B*7f",
+            "after": "B*8c",
+            "before_loss_cp": 501,
+            "after_loss_cp": 201
+          },
+          {
+            "position": 32,
+            "before": "4g3h",
+            "after": "B*3c",
+            "before_loss_cp": 0,
+            "after_loss_cp": 837
+          },
+          {
+            "position": 42,
+            "before": "9g6d+",
+            "after": "3a3b",
+            "before_loss_cp": 400,
+            "after_loss_cp": 116
+          },
+          {
+            "position": 48,
+            "before": "7h7b+",
+            "after": "7h8h",
+            "before_loss_cp": 2323,
+            "after_loss_cp": 0
+          }
+        ]
+      },
+      "versus_own_50ms_at_500ms": {
+        "improved": 6,
+        "worsened": 1,
+        "unchanged": 57,
+        "examples": [
+          {
+            "position": 6,
+            "before": "B*7f",
+            "after": "B*8c",
+            "before_loss_cp": 501,
+            "after_loss_cp": 201
+          },
+          {
+            "position": 14,
+            "before": "2d2c+",
+            "after": "4e3e",
+            "before_loss_cp": null,
+            "after_loss_cp": -269
+          },
+          {
+            "position": 36,
+            "before": "5e6d",
+            "after": "P*5h",
+            "before_loss_cp": -131,
+            "after_loss_cp": 877
+          },
+          {
+            "position": 39,
+            "before": "N*5g",
+            "after": "4d4c",
+            "before_loss_cp": 576,
+            "after_loss_cp": 130
+          }
+        ]
+      }
+    },
+    "incremental": {
+      "versus_own_50ms_at_200ms": {
+        "improved": 3,
+        "worsened": 1,
+        "unchanged": 60,
+        "examples": [
+          {
+            "position": 6,
+            "before": "B*7f",
+            "after": "B*8c",
+            "before_loss_cp": 501,
+            "after_loss_cp": 201
+          },
+          {
+            "position": 32,
+            "before": "4g3h",
+            "after": "B*3c",
+            "before_loss_cp": 0,
+            "after_loss_cp": 837
+          },
+          {
+            "position": 42,
+            "before": "9g6d+",
+            "after": "3a3b",
+            "before_loss_cp": 400,
+            "after_loss_cp": 116
+          },
+          {
+            "position": 48,
+            "before": "7h7b+",
+            "after": "7h8h",
+            "before_loss_cp": 2323,
+            "after_loss_cp": 0
+          }
+        ]
+      },
+      "versus_own_50ms_at_500ms": {
+        "improved": 6,
+        "worsened": 1,
+        "unchanged": 57,
+        "examples": [
+          {
+            "position": 6,
+            "before": "B*7f",
+            "after": "B*8c",
+            "before_loss_cp": 501,
+            "after_loss_cp": 201
+          },
+          {
+            "position": 14,
+            "before": "2d2c+",
+            "after": "4e3e",
+            "before_loss_cp": null,
+            "after_loss_cp": -269
+          },
+          {
+            "position": 36,
+            "before": "5e6d",
+            "after": "P*5h",
+            "before_loss_cp": -131,
+            "after_loss_cp": 877
+          },
+          {
+            "position": 39,
+            "before": "N*5g",
+            "after": "4d4c",
+            "before_loss_cp": 576,
+            "after_loss_cp": 130
+          }
+        ]
+      },
+      "versus_baseline_50ms": {
+        "improved": 0,
+        "worsened": 0,
+        "unchanged": 64,
+        "examples": []
+      }
+    },
+    "cache": {
+      "versus_own_50ms_at_200ms": {
+        "improved": 3,
+        "worsened": 1,
+        "unchanged": 60,
+        "examples": [
+          {
+            "position": 6,
+            "before": "B*7f",
+            "after": "B*8c",
+            "before_loss_cp": 501,
+            "after_loss_cp": 201
+          },
+          {
+            "position": 32,
+            "before": "4g3h",
+            "after": "B*3c",
+            "before_loss_cp": 0,
+            "after_loss_cp": 837
+          },
+          {
+            "position": 42,
+            "before": "9g6d+",
+            "after": "3a3b",
+            "before_loss_cp": 400,
+            "after_loss_cp": 116
+          },
+          {
+            "position": 48,
+            "before": "7h7b+",
+            "after": "7h8h",
+            "before_loss_cp": 2323,
+            "after_loss_cp": 0
+          }
+        ]
+      },
+      "versus_own_50ms_at_500ms": {
+        "improved": 5,
+        "worsened": 1,
+        "unchanged": 58,
+        "examples": [
+          {
+            "position": 6,
+            "before": "B*7f",
+            "after": "B*8c",
+            "before_loss_cp": 501,
+            "after_loss_cp": 201
+          },
+          {
+            "position": 36,
+            "before": "5e6d",
+            "after": "P*5h",
+            "before_loss_cp": -131,
+            "after_loss_cp": 877
+          },
+          {
+            "position": 39,
+            "before": "N*5g",
+            "after": "4d4c",
+            "before_loss_cp": 576,
+            "after_loss_cp": 130
+          },
+          {
+            "position": 42,
+            "before": "9g6d+",
+            "after": "3a3b",
+            "before_loss_cp": 400,
+            "after_loss_cp": 116
+          }
+        ]
+      },
+      "versus_baseline_50ms": {
+        "improved": 0,
+        "worsened": 0,
+        "unchanged": 64,
+        "examples": []
+      }
+    },
+    "combined": {
+      "versus_own_50ms_at_200ms": {
+        "improved": 3,
+        "worsened": 1,
+        "unchanged": 60,
+        "examples": [
+          {
+            "position": 6,
+            "before": "B*7f",
+            "after": "B*8c",
+            "before_loss_cp": 501,
+            "after_loss_cp": 201
+          },
+          {
+            "position": 32,
+            "before": "4g3h",
+            "after": "B*3c",
+            "before_loss_cp": 0,
+            "after_loss_cp": 837
+          },
+          {
+            "position": 42,
+            "before": "9g6d+",
+            "after": "3a3b",
+            "before_loss_cp": 400,
+            "after_loss_cp": 116
+          },
+          {
+            "position": 48,
+            "before": "7h7b+",
+            "after": "7h8h",
+            "before_loss_cp": 2323,
+            "after_loss_cp": 0
+          }
+        ]
+      },
+      "versus_own_50ms_at_500ms": {
+        "improved": 6,
+        "worsened": 1,
+        "unchanged": 57,
+        "examples": [
+          {
+            "position": 6,
+            "before": "B*7f",
+            "after": "B*8c",
+            "before_loss_cp": 501,
+            "after_loss_cp": 201
+          },
+          {
+            "position": 14,
+            "before": "2d2c+",
+            "after": "4e3e",
+            "before_loss_cp": null,
+            "after_loss_cp": -269
+          },
+          {
+            "position": 36,
+            "before": "5e6d",
+            "after": "P*5h",
+            "before_loss_cp": -131,
+            "after_loss_cp": 877
+          },
+          {
+            "position": 39,
+            "before": "N*5g",
+            "after": "4d4c",
+            "before_loss_cp": 576,
+            "after_loss_cp": 130
+          }
+        ]
+      },
+      "versus_baseline_50ms": {
+        "improved": 0,
+        "worsened": 0,
+        "unchanged": 64,
+        "examples": []
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ const RULES = { max: 0, recovery: 0, initial: 0, cost: 1 };
 const HAND_OFFSET = PIECES.length * 82;
 const MATE = 100000;
 const TIME_LIMIT = Symbol('search deadline');
+const MAX_CACHE = 32768;
 
 const initial = () => engine.initial(RULES);
 const legal = state => engine.legal(state, RULES);
@@ -17,6 +18,21 @@ const square = index => `${9 - index % 9}${'abcdefghi'[Math.floor(index / 9)]}`;
 const usi = action => action.kind === 'drop'
   ? `${PIECES[action.piece - 1]}*${square(action.dst)}`
   : square(action.src) + square(action.dst) + (action.promote ? '+' : '');
+
+function fromSfen(notation) {
+  const [grid, turn, hold, move] = notation.split(' ');
+  const board = grid.match(/\+?[a-z]|[1-9]/gi).flatMap(token => /^[1-9]$/.test(token)
+    ? Array(Number(token)).fill(0)
+    : (PIECES.indexOf(token.toUpperCase()) + 1) * (token === token.toUpperCase() ? 1 : -1));
+  const hands = [Array(7).fill(0), Array(7).fill(0)];
+  for (const [, count, piece] of hold.matchAll(/(\d*)([PLNSGBR])/gi)) {
+    hands[piece === piece.toUpperCase() ? 0 : 1][PIECES.indexOf(piece.toUpperCase())] = Number(count || 1);
+  }
+  const state = { board, hands, mp: [0, 0], turn: turn === 'b' ? 1 : -1, ply: Number(move) - 1 };
+  assert.equal(board.length, 81);
+  assert.equal(sfen(state), notation);
+  return state;
+}
 
 function pawnDropMate(state, move) {
   const match = move.match(/^P\*([1-9])([a-i])$/);
@@ -65,9 +81,12 @@ function evaluator(model, label) {
   return evaluate;
 }
 
-function search(root, evaluate, { maxDepth, timeMs = Infinity, quietDepth }) {
+function search(root, evaluate, { maxDepth, timeMs = Infinity, quietDepth, incremental = false, cache = false }) {
   const deadline = performance.now() + timeMs;
+  const delta = incremental ? evaluate.after : null;
+  const table = cache ? new Map() : null;
   let nodes = 0;
+  let cacheHits = 0;
   const actions = legal(root);
   if (!actions.length) return { action: null, value: -MATE * root.turn, depth: 0, nodes };
   const fallback = { action: actions[0], value: evaluate(root), depth: 0 };
@@ -76,36 +95,50 @@ function search(root, evaluate, { maxDepth, timeMs = Infinity, quietDepth }) {
     if (performance.now() >= deadline) throw TIME_LIMIT;
   }
 
-  function rank(state, candidates, preferred) {
+  function rank(state, candidates, staticValue, preferred) {
     return candidates.map(action => {
       guard();
       const child = advance(state, action);
-      return { action, child, order: action === preferred ? Infinity : state.turn * evaluate(child) };
+      const value = delta?.(state, action, child, staticValue);
+      return { action, child, value, order: action === preferred ? Infinity : state.turn * (value ?? evaluate(child)) };
     }).sort((a, b) => b.order - a.order);
   }
 
-  function visit(state, depth, quiet, alpha, beta, ply) {
+  function visit(state, value, depth, quiet, alpha, beta, ply) {
     nodes++;
     guard();
     if (!depth && !quiet) {
       // Only the existence of a legal move matters at the final leaf.
-      return engine.terminal(state, RULES) === null ? state.turn * evaluate(state) : -MATE + ply;
+      return hasLegal(state) ? state.turn * (value ?? evaluate(state)) : -MATE + ply;
+    }
+    // Fixed remaining depth preserves the baseline horizon. Ply preserves mate distance.
+    const key = table && depth > 0 ? `${ply}|${depth}|${quiet}|${engine.key(state)}` : null;
+    const previous = key && table.get(key);
+    if (previous && (previous.bound === 'exact' || (previous.bound === 'lower' && previous.value >= beta)
+      || (previous.bound === 'upper' && previous.value <= alpha))) {
+      cacheHits++;
+      return previous.value;
     }
     const candidates = legal(state);
     if (!candidates.length) return -MATE + ply;
     if (depth > 0) {
-      return explore(state, candidates, depth - 1, quiet, alpha, beta, ply);
+      const result = explore(state, value, candidates, depth - 1, quiet, alpha, beta, ply);
+      if (key && (previous || table.size < MAX_CACHE)) {
+        const bound = result >= beta ? 'lower' : result <= alpha ? 'upper' : 'exact';
+        table.set(key, { value: result, bound });
+      }
+      return result;
     }
-    const staticScore = state.turn * evaluate(state);
-    if (inCheck(state)) return explore(state, candidates, 0, quiet - 1, alpha, beta, ply);
+    const staticScore = state.turn * (value ?? evaluate(state));
+    if (inCheck(state)) return explore(state, value, candidates, 0, quiet - 1, alpha, beta, ply);
     if (staticScore >= beta) return staticScore;
     const captures = candidates.filter(action => action.kind === 'move' && state.board[action.dst]);
-    return explore(state, captures, 0, quiet - 1, Math.max(alpha, staticScore), beta, ply);
+    return explore(state, value, captures, 0, quiet - 1, Math.max(alpha, staticScore), beta, ply);
   }
 
-  function explore(state, candidates, depth, quiet, alpha, beta, ply) {
-    for (const { child } of rank(state, candidates)) {
-      const value = -visit(child, depth, quiet, -beta, -alpha, ply + 1);
+  function explore(state, staticValue, candidates, depth, quiet, alpha, beta, ply) {
+    for (const { child, value: childValue } of rank(state, candidates, staticValue)) {
+      const value = -visit(child, childValue, depth, quiet, -beta, -alpha, ply + 1);
       alpha = Math.max(alpha, value);
       if (alpha >= beta) break;
     }
@@ -116,8 +149,9 @@ function search(root, evaluate, { maxDepth, timeMs = Infinity, quietDepth }) {
   function iteration(depth, quiet) {
     let best = -Infinity;
     let bestAction;
-    for (const { action, child } of rank(root, actions, completed.depth ? completed.action : undefined)) {
-      const value = -visit(child, depth - 1, quiet, -Infinity, -best, 1);
+    for (const { action, child, value: childValue } of rank(root, actions, fallback.value,
+      completed.depth ? completed.action : undefined)) {
+      const value = -visit(child, childValue, depth - 1, quiet, -Infinity, -best, 1);
       if (value > best) {
         best = value;
         bestAction = action;
@@ -135,7 +169,7 @@ function search(root, evaluate, { maxDepth, timeMs = Infinity, quietDepth }) {
   } catch (error) {
     if (error !== TIME_LIMIT) throw error;
   }
-  return { ...completed, nodes };
+  return { ...completed, nodes, cacheHits };
 }
 
 function recordPosition(history, state) {
@@ -150,4 +184,5 @@ function recordPosition(history, state) {
     : { winner: 0, reason: 'repetition' };
 }
 
-module.exports = { initial, legal, advance, inCheck, hasLegal, usi, sfen, evaluator, search, recordPosition, pawnDropMate, MATE };
+module.exports = { initial, legal, advance, inCheck, hasLegal, usi, sfen, fromSfen, evaluator, search,
+  recordPosition, pawnDropMate, MATE };

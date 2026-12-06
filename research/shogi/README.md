@@ -37,3 +37,15 @@ bench --search tactical --quiet-depth 2 --against-baseline --openings 4 --max-pl
 ```
 
 対Fairy-Stockfishの棋譜は [着手評価ツール](../move-audit/README.md) で再採点する。同一機で順番に実行し、処理時間・探索深さと評価損を比較する。直接対戦で手数上限に達した局は未決着として残す。
+
+## 思考時間と高速化の分離
+
+100万局面ベンチマークで既に確保した学習外の通常将棋64局面を [固定データ](budget-positions.json) から読む。従来の探索と同じ候補・延長条件で、差分評価と同一局面の探索結果の再利用を個別に切り替える。各方式を50・200・500msで試す。探索結果を再利用するときは残り深さも一致させる。
+
+```sh
+taskset -c 2 node research/shogi/budget.cjs \
+  --fairy "$work/fairy-stockfish" --model research/pretrain/models/1m.json \
+  --output "$work/budget-1m.json"
+```
+
+各局面で教師の候補全体の評価と、着手を一つに固定した評価を、同じ深さ8で比較する。400cp以上の評価損は双方が数値だったケースで集計し、新たに詰みを許した手と詰み筋を逃した手は別に数える。指し手を返す実測時間の中央値・p95と到達深さも記録する。参照採点は思考時間の測定から外し、計測順は局面ごとにずらす。

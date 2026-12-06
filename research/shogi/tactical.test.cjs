@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { advance, evaluator, initial, legal, search, usi } = require('./engine.cjs');
+const { advance, evaluator, fromSfen, initial, legal, search, usi } = require('./engine.cjs');
 const { searchTactical } = require('./tactical.cjs');
 const model = require('../pretrain/models/1m.json');
 const { match } = require('../results/shogi-1m-games.json');
@@ -34,6 +34,22 @@ test('search with transpositions preserves full-width values with tactical conti
       const tactical = searchTactical(state, evaluate, options);
       assert.equal(tactical.depth, baseline.depth);
       assert(Math.abs(tactical.value - baseline.value) < 1e-8);
+    }
+  }
+});
+
+test('isolated optimizations preserve baseline search values at fixed depth', () => {
+  const evaluate = evaluator(model, 'search');
+  const settings = { maxDepth: 3, quietDepth: 1 };
+  const { positions } = require('./budget-positions.json');
+  for (const index of [0, 13, 34, 51]) {
+    const state = fromSfen(positions[index]);
+    const baseline = search(state, evaluate, settings);
+    for (const flags of [{ incremental: true }, { cache: true }, { incremental: true, cache: true }]) {
+      const result = search(state, evaluate, { ...settings, ...flags });
+      assert.equal(result.depth, baseline.depth);
+      assert(Math.abs(result.value - baseline.value) < 1e-8, positions[index]);
+      assert(legal(state).some(action => usi(action) === usi(result.action)));
     }
   }
 });
