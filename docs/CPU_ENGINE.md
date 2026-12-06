@@ -40,3 +40,9 @@ D20: Private/Cloudflare方針は撤回。Public/GitHub Pagesへ戻す。GPLv3の
 
 ## D18 統合試験版
 通常将棋ではFairy-Stockfishの候補順をそのまま利用。幻王では通常候補3手＋全合法変身結果（深さ4、MultiPV1）、MP差×暫定係数をCPU視点で比較。詰みは符号付き暫定値100000−手数に写像。通常手と魔法の探索深さ・評価尺度の厳密な校正、確率改訂・未来の魔法探索は未実装。エラー時に自作AIを呼ばない。生成版のみ、元のゲーム・自作AI資産不変。
+
+## 2026-12-06 通常将棋の実戦不具合修正
+- 公開CI 47623590331 は2026-12-06 16:39 JSTに成功。公開後、ユーザーが通常将棋の棋力不足と「WASM: bestmove does not match first candidate」を報告。旧パーサーは最後の完全なMultiPV集合の第1候補とbestmoveの同一性を強制し、途中出力と最終決定の差で対局停止する設計だった。実際の失敗局面・生ログ未取得のため、個別の不一致発生条件は未確定。
+- 参考: PyChessの browserSearchBackend.ts / analysisPracticeEngine.ts（https://github.com/pychess/pychess-variants/tree/master/client/analysis）は最終着手とinfoの分離、棋譜付きposition、readyバリアを使用。コードの転載ではなく方式を参照。固定上流ucioption.cppでSkill Level=20、UCI_LimitStrength=falseの既定を確認し明示設定。
+- bestmoveを唯一の最終着手として検証し、対応する実測評価を候補先頭へ。完全一致がない場合に別の手へ置換しない。選択手の正確な評価がない場合はその手だけを再評価。違法・欠落bestmoveは停止。通常将棋は初期SFEN＋棋譜で送信、searchmoves制限なし、対局中のusinewgameリセットなし。幻王の分岐探索は従来通り。NNUE/探索深さ/ハッシュは据置。合成USI不一致・境界評価・違法手の回帰試験、複数手のエンジン棋譜再生SFENとUI局面照合を追加。新CI未確認。棋力問題の解消は未実測、実戦棋譜による同一局面比較・完全対局が残る。
+- D23の配布ゲート維持。main・旧自作AI・調整ツール変更なし。

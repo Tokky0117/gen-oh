@@ -2,7 +2,7 @@
 
 将棋×戦略RPG。通常の将棋にMPと魔法を加えた、iPhoneで遊べる個人用PWAを開発する。
 現行試作は v0.2.1、自作簡易CPUとの対局が可能。正式版は未公開。
-方針: Fairy-Stockfishを主将棋思考エンジンとして採用（D17）。自作将棋AIの開発は停止。幻王開発環境内の通常将棋・幻王両モードの統合試験版を生成（D18）。統合試験版はChromium/WebKitで両モードのオンライン・オフライン応手および旧PWA移行に成功（47621691096）。[公開承認（D23）](docs/INTEGRATED_RELEASE_APPROVAL.md)。外部エンジンの公開ゲートを実装、配信結果は未確認。D20によりPublic・GitHub Pages無料運用に戻す。
+方針: Fairy-Stockfishを主将棋思考エンジンとして採用（D17）。自作将棋AIの開発は停止。幻王開発環境内の通常将棋・幻王両モードの統合試験版を生成（D18）。統合試験版はChromium/WebKitで両モードのオンライン・オフライン応手および旧PWA移行に成功（47621691096）。[公開承認（D23）](docs/INTEGRATED_RELEASE_APPROVAL.md)。統合開発版の初回公開成功（47623590331）。通常将棋の実戦不具合修正中。D20によりPublic・GitHub Pages無料運用に戻す。
 
 ## 環境
 - **現行方針:** GitHub Public（確認済み）、GitHub Pages無料運用。Cloudflare不要。[運用・ライセンス方針](docs/OPERATING_POLICY.md)。
@@ -34,3 +34,9 @@
 ユーザーは「幻王統合開発版の独自コードをGPL v3で提供し、developブランチをGitHub Pagesへ一般公開することを承認する。Fairy-Stockfishの公式利用条件およびGPL v3第4条・第5条・第6条に基づき、必要なライセンス表示、著作権表示、対応するソースコードの提供を行うこと。第三者によるGPL対象コードの利用・改造・再配布を認めるものとする。」と明示。D23として記録。対象は統合版のUI・ルール・戦略・接続・起動/SW・ビルドの配布対象コードに限定。旧AI/モデル/データ・独立調整ツールへの一括許諾なし。main未承認。
 - 上流固定版のCopying.txt §§4,5,6を再取得し、統合対象コードに既存第三者表記・外部素材依存がないことを確認した範囲で、GPL-3.0-only、著作権・統合変更日・無保証・上流AUTHORS/原文・対応ソースの同一場所無償提供を実装。GNU公式サイトの直接Web取得は失敗したが固定上流の原文は取得成功。法的適合の保証ではない。
 - Pages developワークフローで、承認ファイル検査、固定ソース再コンパイル、同一実物のアーカイブ/ハッシュ、両ブラウザ試験合格後にのみ /test/ にコピーするゲートを追加。既存root/調整ツールのハッシュ不変を検査。実公開結果未確認。mainの旧ワークフローは変更していないため、transform-toolからの既定ブランチworkflow_run等が旧配信物で上書きする可能性あり。今後の運用で確認が必要。
+
+## 2026-12-06 通常将棋の実戦不具合修正
+- 公開CI 47623590331 は2026-12-06 16:39 JSTに成功。公開後、ユーザーが通常将棋の棋力不足と「WASM: bestmove does not match first candidate」を報告。旧パーサーは最後の完全なMultiPV集合の第1候補とbestmoveの同一性を強制し、途中出力と最終決定の差で対局停止する設計だった。実際の失敗局面・生ログ未取得のため、個別の不一致発生条件は未確定。
+- 参考: PyChessの browserSearchBackend.ts / analysisPracticeEngine.ts（https://github.com/pychess/pychess-variants/tree/master/client/analysis）は最終着手とinfoの分離、棋譜付きposition、readyバリアを使用。コードの転載ではなく方式を参照。固定上流ucioption.cppでSkill Level=20、UCI_LimitStrength=falseの既定を確認し明示設定。
+- bestmoveを唯一の最終着手として検証し、対応する実測評価を候補先頭へ。完全一致がない場合に別の手へ置換しない。選択手の正確な評価がない場合はその手だけを再評価。違法・欠落bestmoveは停止。通常将棋は初期SFEN＋棋譜で送信、searchmoves制限なし、対局中のusinewgameリセットなし。幻王の分岐探索は従来通り。NNUE/探索深さ/ハッシュは据置。合成USI不一致・境界評価・違法手の回帰試験、複数手のエンジン棋譜再生SFENとUI局面照合を追加。新CI未確認。棋力問題の解消は未実測、実戦棋譜による同一局面比較・完全対局が残る。
+- D23の配布ゲート維持。main・旧自作AI・調整ツール変更なし。

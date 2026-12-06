@@ -6,23 +6,24 @@ const square=i=>String(9-i%9)+'abcdefghi'[Math.floor(i/9)];
 const usi=a=>a.kind==='drop'?' PLNSGBR'[a.piece]+'*'+square(a.dst):square(a.src)+square(a.dst)+(a.promote?'+':'');
 const score=e=>e.type==='cp'?e.value:(e.winner==='sente'?1:-1)*(100000-Math.min(999,e.moves||0));
 function invariant(ok,m){if(!ok)throw Error(m);}
-async function choose({E,s,rules,mode,engine,sfen,active=()=>true,progress=()=>{}}){
+async function choose({E,s,rules,mode,engine,sfen,history,active=()=>true,progress=()=>{}}){
  const start=performance.now(),side=s.turn,all=E.legal(s,rules),normal=all.filter(a=>a.kind!=='magic');
  const magic=mode==='genoh'&&!E.check(s.board,side)?all.filter(a=>a.kind==='magic'):[];
  invariant(normal.length||magic.length,'No legal action');
  const rows=[];let calls=0;
  const mp=n=>mode==='genoh'?rules.mpValue*(n.mp[0]-n.mp[1]):0;
- async function ask(n,moves,depth,limit){
+ async function ask(n,moves,depth,limit,options){
   invariant(active(),'Cancelled');calls++;progress(calls);
-  const result=await engine.candidates(sfen(n),n.turn,moves,depth,limit);
+  const result=await engine.candidates(sfen(n),n.turn,moves,depth,limit,options);
   invariant(active(),'Cancelled');return result;
  }
  if(normal.length){
-  const result=await ask(s,normal.map(usi),rules.depth,3);
+  const result=await ask(s,normal.map(usi),rules.depth,3,mode==='normal'&&history?{history}:undefined);
+  if(result.bestmove)invariant(result.candidates[0]?.move===result.bestmove,'Final move not first in adapter result');
   for(const c of result.candidates){
    const a=normal.find(a=>usi(a)===c.move);invariant(a,'Illegal engine action');
    const n=E.outcomes(s,a,rules)[0];
-   rows.push({a,value:side*(score(c.evaluation)+mp(n)),evaluation:c.evaluation,depth:result.depth,pv:c.pv,kind:'normal'});
+   rows.push({a,value:side*(score(c.evaluation)+mp(n)),evaluation:c.evaluation,depth:c.depth??result.depth,pv:c.pv,kind:'normal',analysisMismatch:result.analysisMismatch??false,evaluationRetried:result.evaluationRetried??false});
   }
  }
  // Transitional current prototype: legal transformations are equally likely.

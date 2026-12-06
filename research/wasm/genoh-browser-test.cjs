@@ -65,6 +65,16 @@ async function run(browserType,origin,name){
     await p.waitForFunction(count=>records.length>=count+2||ended!==null||document.querySelector('#status').textContent.includes('エラー'),before.count,{timeout:180000});
     const verified=await p.evaluate(()=>({count:records.length,ended,busy,turn:s.turn,history:history.length,mode:decision?.mode,engine:decision?.engine,status:document.querySelector('#status').textContent}));
     assert.equal(verified.count,before.count+2,verified.status);assert.equal(verified.history,verified.count+1);assert.equal(verified.turn,1);assert.equal(verified.busy,false);assert.equal(verified.mode,expectedMode);assert(verified.engine.includes('Fairy-Stockfish'));
+    if(expectedMode==='normal'){
+     const check=await p.evaluate(async()=>{
+      const pos='position sfen '+sfen(history[0])+' moves '+records.map(r=>GenOhFairy.usi(r.action)).join(' ');
+      const lines=await fairy.send([pos,'d','isready'],/^readyok\s*$/);
+      return {actual:lines.find(l=>l.startsWith('Sfen:'))?.slice(5).trim(),expected:sfen(s),last:GenOhFairy.usi(records.at(-1).action),candidate:GenOhFairy.usi(decision.action)};
+     });
+     assert.equal(check.last,check.candidate);assert(check.actual,'Engine SFEN missing');
+     const key=x=>{const [b,t,h]=x.split(/\s+/);return JSON.stringify([b,t,[...h.matchAll(/(\d*)([PLNSGBRplnsgbr])/g)].map(m=>[m[2],Number(m[1]||1)]).sort()]);};
+     assert.equal(key(check.actual),key(check.expected),'Engine replay differs from app position');
+    }
    }
    const before=await p.evaluate(()=>({count:records.length,previous:JSON.stringify(history.at(-3))}));
    await p.click('#undo');

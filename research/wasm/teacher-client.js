@@ -1,24 +1,27 @@
 // Research only. Browser-local WASM using the pinned npm package.
 (function(root){
 'use strict';
+// bestmove is the authoritative final decision; info lines are analysis snapshots.
 function parse(lines,turn,count,legalMoves){
-  const groups=new Map();
-  for(const line of lines){
-    const m=line.match(/^info depth (\d+).*?\bmultipv (\d+) score (cp|mate) ([+-]?\d+) (?!lowerbound|upperbound).*?\bpv (.+)$/);
+  const best=lines.findLast(l=>/^bestmove\s+/.test(l.trim()))?.trim().split(/\s+/)[1];
+  if(!best||!legalMoves.includes(best))throw Error('WASM: illegal or missing bestmove: '+best);
+  const groups=new Map(),byMove=new Map();
+  for(const raw of lines){
+    const line=raw.trim();
+    const m=line.match(/^info depth (\d+).*?\bmultipv (\d+) score (cp|mate) ([+-]?\d+)\s+(?!lowerbound\b|upperbound\b).*?\bpv (.+)$/);
     if(!m)continue;
     const depth=Number(m[1]),rank=Number(m[2]),type=m[3],value=turn*Number(m[4]),pv=m[5].trim().split(/\s+/);
     if(rank<1||rank>count||!legalMoves.includes(pv[0]))continue;
-    const g=groups.get(depth)??new Map();
-    g.set(rank,{move:pv[0],pv,evaluation:type==='cp'?{type,value}:{type,winner:value>0?'sente':'gote',moves:Math.abs(value)}});
-    groups.set(depth,g);
+    const c={move:pv[0],pv,depth,evaluation:type==='cp'?{type,value}:{type,winner:value>0?'sente':'gote',moves:Math.abs(value)}};
+    const g=groups.get(depth)??new Map();g.set(rank,c);groups.set(depth,g);
+    const prev=byMove.get(c.move);if(!prev||depth>=prev.depth)byMove.set(c.move,c);
   }
-  const depth=[...groups.keys()].sort((a,b)=>b-a).find(d=>groups.get(d).size===count);
-  if(!depth)throw Error('WASM: complete MultiPV not received');
-  const candidates=Array.from({length:count},(_,i)=>groups.get(depth).get(i+1));
-  if(new Set(candidates.map(c=>c.move)).size!==count)throw Error('WASM: duplicate candidates');
-  const best=lines.findLast(l=>l.startsWith('bestmove '))?.split(/\s+/)[1];
-  if(best!==candidates[0].move)throw Error('WASM: bestmove does not match first candidate');
-  return {depth,candidates};
+  const depths=[...groups.keys()].sort((a,b)=>b-a);
+  const complete=depths.find(d=>groups.get(d).size===count&&new Set([...groups.get(d).values()].map(c=>c.move)).size===count);
+  const ranked=complete===undefined?[]:Array.from({length:count},(_,i)=>groups.get(complete).get(i+1));
+  const primary=byMove.get(best)||null;
+  const candidates=[...(primary?[primary]:[]),...ranked.filter(c=>c.move!==best)].slice(0,count);
+  return {bestmove:best,depth:primary?.depth??0,candidates,primary,analysisMismatch:ranked[0]?.move!==best,analysisDepth:complete??0};
 }
 class BrowserTeacher{
   constructor(factory){this.factory=factory;this.closed=false;this.engine=null;this.pending=null;}
@@ -41,7 +44,7 @@ class BrowserTeacher{
     });
     const hello=await this.send(['usi'],/^usiok\s*$/);
     if(!hello.some(l=>l.includes('id name Fairy-Stockfish')&&l.includes('b2e693ef')))throw Error('Unexpected WASM version');
-    await this.send(['setoption name UCI_Variant value shogi','setoption name Use NNUE value false','setoption name Threads value 1','setoption name Hash value 1','isready'],/^readyok\s*$/);
+    await this.send(['setoption name UCI_Variant value shogi','setoption name Use NNUE value false','setoption name Threads value 1','setoption name Hash value 1','setoption name Skill Level value 20','setoption name UCI_LimitStrength value false','usinewgame','isready'],/^readyok\s*$/);
   }
   send(commands,marker){
     if(this.closed||!this.engine||this.pending)throw Error('WASM command unavailable');
@@ -53,16 +56,29 @@ class BrowserTeacher{
       catch(e){clearTimeout(p.timer);this.pending=null;reject(e);this.close();}
     });
   }
-  async candidates(sfen,turn,legalMoves,depth=8,limit=3){
+  async candidates(sfen,turn,legalMoves,depth=8,limit=3,options={}){
     if(![1,3].includes(limit))throw Error('Unsupported candidate count');
     if(![4,8,12].includes(depth))throw Error('Unsupported search depth');
     if(this.closed||!legalMoves.length||![1,-1].includes(turn))throw Error('WASM invalid request');
     await this.init();
     const count=Math.min(limit,legalMoves.length);
-    await this.send(['usinewgame','isready'],/^readyok\s*$/);
+    if(!options.history)await this.send(['usinewgame','isready'],/^readyok\s*$/);
     await this.send(['setoption name MultiPV value '+count,'isready'],/^readyok\s*$/);
-    const lines=await this.send(['position sfen '+sfen,'go depth '+depth+' searchmoves '+legalMoves.join(' ')],/^bestmove /);
-    return parse(lines,turn,count,legalMoves);
+    const position=options.history?'position sfen '+options.history.initial+(options.history.moves.length?' moves '+options.history.moves.join(' '):''):'position sfen '+sfen;
+    const go='go depth '+depth+(options.history?'':' searchmoves '+legalMoves.join(' '));
+    const lines=await this.send([position,go],/^bestmove\s+/);
+    const result=parse(lines,turn,count,legalMoves);
+    if(!result.primary){
+      // Missing exact score for the chosen move: evaluate THAT move, not a different one.
+      await this.send(['setoption name MultiPV value 1','isready'],/^readyok\s*$/);
+      const retry=await this.send([position,'go depth '+depth+' searchmoves '+result.bestmove],/^bestmove\s+/);
+      const evaluated=parse(retry,turn,1,[result.bestmove]);
+      if(!evaluated.primary)throw Error('WASM: no exact evaluation for bestmove '+result.bestmove);
+      result.primary=evaluated.primary;result.depth=evaluated.primary.depth;
+      result.candidates=[evaluated.primary,...result.candidates].slice(0,count);
+      result.evaluationRetried=true;
+    }
+    return result;
   }
   close(){
     this.closed=true;

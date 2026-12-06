@@ -188,3 +188,9 @@
 - [公開CI 47622722315](https://github.com/Tokky0117/gen-oh/actions/runs/47622722315) のbuild失敗、deployスキップ。WASM固定ソースのコンパイル成功後、Playwright 1.56.1 が ubuntu-latest の Ubuntu 26.04 x64 をサポートせずブラウザ導入失敗（"Playwright does not support chromium on ubuntu26.04-x64"）。ゲームの公開用ブラウザ試験には到達していない。
 - 公開buildを既存研究CIと同じ ubuntu-24.04 に固定。PlaywrightやGPL条件・検証ゲートは維持。再配信結果は未確認。研究CI 47622722358/47622722377および互換性CI 47622722288 は成功。前回回帰試験47622247878で両モード各追加3応手・待った・再対局に成功。
 - main・調整ツール・旧自作AIは変更しない。D23承認は有効。統合版の初回公開は未成功。
+
+## 2026-12-06 通常将棋の実戦不具合修正
+- 公開CI 47623590331 は2026-12-06 16:39 JSTに成功。公開後、ユーザーが通常将棋の棋力不足と「WASM: bestmove does not match first candidate」を報告。旧パーサーは最後の完全なMultiPV集合の第1候補とbestmoveの同一性を強制し、途中出力と最終決定の差で対局停止する設計だった。実際の失敗局面・生ログ未取得のため、個別の不一致発生条件は未確定。
+- 参考: PyChessの browserSearchBackend.ts / analysisPracticeEngine.ts（https://github.com/pychess/pychess-variants/tree/master/client/analysis）は最終着手とinfoの分離、棋譜付きposition、readyバリアを使用。コードの転載ではなく方式を参照。固定上流ucioption.cppでSkill Level=20、UCI_LimitStrength=falseの既定を確認し明示設定。
+- bestmoveを唯一の最終着手として検証し、対応する実測評価を候補先頭へ。完全一致がない場合に別の手へ置換しない。選択手の正確な評価がない場合はその手だけを再評価。違法・欠落bestmoveは停止。通常将棋は初期SFEN＋棋譜で送信、searchmoves制限なし、対局中のusinewgameリセットなし。幻王の分岐探索は従来通り。NNUE/探索深さ/ハッシュは据置。合成USI不一致・境界評価・違法手の回帰試験、複数手のエンジン棋譜再生SFENとUI局面照合を追加。新CI未確認。棋力問題の解消は未実測、実戦棋譜による同一局面比較・完全対局が残る。
+- D23の配布ゲート維持。main・旧自作AI・調整ツール変更なし。

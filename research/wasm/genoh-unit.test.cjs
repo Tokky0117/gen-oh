@@ -1,3 +1,4 @@
+require('./teacher-client.test.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {build}=require('./genoh-build.cjs');
 const html=build(),sandbox={performance,console,module:{exports:{}}};
