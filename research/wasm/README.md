@@ -33,3 +33,5 @@ GPLv3: 公開WASMの対応ソース・ビルド手順・ライセンス表示等
 固定25局面比較成功（[結果](../results/teacher-comparison-25.json)）。静的公開候補のドライランは `stage-release.cjs PACKAGE_DIR SOURCE_ARCHIVE` でOS一時ディレクトリに生成し、`stage-release-test.cjs MANIFEST OUTPUT` でChromium/WebKit試験・削除する。配布不可の研究用生成物。新規CI結果待ち。
 
 追記: [静的ドライランCI](https://github.com/Tokky0117/gen-oh/actions/runs/47606230190)成功。[結果JSON](../results/teacher-static-dry-run.json)。無料ブラウザ実行方式で研究継続、外部AIの公開・独自部分のライセンス変更は未承認。
+
+D17: Fairy-Stockfish主エンジン採用。`stage-release.cjs PACKAGE SOURCE_ARCHIVE primary` で専用版を一時構築し、`primary-test.cjs MANIFEST OUTPUT` で探索深さ・オフライン再読み込みを試験。自作モデルなし、公開配布なし。CI結果待ち。

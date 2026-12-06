@@ -53,13 +53,14 @@ class BrowserTeacher{
       catch(e){clearTimeout(p.timer);this.pending=null;reject(e);this.close();}
     });
   }
-  async candidates(sfen,turn,legalMoves){
+  async candidates(sfen,turn,legalMoves,depth=8){
+    if(![4,8,12].includes(depth))throw Error('Unsupported search depth');
     if(this.closed||!legalMoves.length||![1,-1].includes(turn))throw Error('WASM invalid request');
     await this.init();
     const count=Math.min(3,legalMoves.length);
     await this.send(['usinewgame','isready'],/^readyok\s*$/);
     await this.send(['setoption name MultiPV value '+count,'isready'],/^readyok\s*$/);
-    const lines=await this.send(['position sfen '+sfen,'go depth 8 searchmoves '+legalMoves.join(' ')],/^bestmove /);
+    const lines=await this.send(['position sfen '+sfen,'go depth '+depth+' searchmoves '+legalMoves.join(' ')],/^bestmove /);
     return parse(lines,turn,count,legalMoves);
   }
   close(){

@@ -48,6 +48,12 @@ jobs:
           node research/wasm/stage-release.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/teacher-source.tar.gz > /tmp/teacher-stage.json
           stage_root=$(node -p "require('/tmp/teacher-stage.json').root")
           node research/wasm/stage-release-test.cjs "$stage_root/manifest.json" /tmp/teacher-stage-report.json
+      - name: Test Fairy-Stockfish primary arena and offline reload
+        if: always()
+        run: |
+          node research/wasm/stage-release.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/teacher-source.tar.gz primary > /tmp/primary-stage.json
+          stage_root=$(node -p "require('/tmp/primary-stage.json').root")
+          node research/wasm/primary-test.cjs "$stage_root/manifest.json" /tmp/primary-report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -58,4 +64,5 @@ jobs:
             /tmp/wasm-arena-report.json
             /tmp/teacher-comparison.json
             /tmp/teacher-stage-report.json
+            /tmp/primary-report.json
           if-no-files-found: warn

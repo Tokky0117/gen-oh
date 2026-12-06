@@ -1,8 +1,6 @@
 name: Shogi custom AI quality
 on:
-  push:
-    branches: [develop]
-    paths: ['research/shogi/king-safety-quality.cjs', 'research/shogi/king-safety.cjs', 'research/shogi/king-safety.test.cjs', '.github/workflows/shogi-quality.yml']
+  # D17: suspended; manual only after a new user request.
   workflow_dispatch:
 permissions:
   contents: read
