@@ -116,7 +116,14 @@ async function run(browserType,origin,name){
   assert(await page.locator('#setupScreen').isVisible());await page.click('#startMatch');
   for(const [width,height] of [[320,568],[390,664],[430,844]]){
    await page.setViewportSize({width,height});
-   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight&&document.querySelector('#matchScreen').scrollHeight<=document.querySelector('#matchScreen').clientHeight+1&&document.querySelector('#board').getBoundingClientRect().width>200&&document.querySelectorAll('#board button').length===81&&document.querySelector('#human [role=meter]').getAttribute('aria-valuenow')==='3'));
+   await page.evaluate(()=>fitBoard());
+   const layout=await page.evaluate(()=>{
+    const screen=document.querySelector('#matchScreen'),b=document.querySelector('#board'),root=document.documentElement,rect=screen.getBoundingClientRect();
+    const children=Array.from(screen.children).filter(el=>getComputedStyle(el).display!=='none').map(el=>{const r=el.getBoundingClientRect();return {name:el.id||el.className,top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height,width:r.width};});
+    return {viewport:[innerWidth,innerHeight],document:[root.scrollWidth,root.scrollHeight],screen:[screen.clientWidth,screen.clientHeight,screen.scrollWidth,screen.scrollHeight],board:[b.getBoundingClientRect().width,b.getBoundingClientRect().height],cells:b.children.length,mp:document.querySelector('#human [role=meter]').getAttribute('aria-valuenow'),children,inside:children.every(r=>r.top>=rect.top-1&&r.bottom<=rect.bottom+1&&r.left>=rect.left-1&&r.right<=rect.right+1)};
+   });
+   console.log('match-layout',name,JSON.stringify(layout));
+   assert(layout.document[0]<=width&&layout.document[1]<=height&&layout.screen[2]<=layout.screen[0]+1&&layout.screen[3]<=layout.screen[1]+1&&layout.board[0]>200&&Math.abs(layout.board[0]-layout.board[1])<2&&layout.cells===81&&layout.mp==='3'&&layout.inside,JSON.stringify(layout));
   }
   await page.setViewportSize({width:390,height:844});
   assert(await page.locator('#magic').isDisabled());
