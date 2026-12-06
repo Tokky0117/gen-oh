@@ -1,4 +1,4 @@
-// Research only. Browser-local WASM using the pinned npm package.
+// Browser-local Fairy-Stockfish WASM (pinned upstream version).
 (function(root){
 'use strict';
 // bestmove is the authoritative final decision; info lines are analysis snapshots.
@@ -24,7 +24,7 @@ function parse(lines,turn,count,legalMoves){
   return {bestmove:best,depth:primary?.depth??0,candidates,primary,analysisMismatch:ranked[0]?.move!==best,analysisDepth:complete??0};
 }
 class BrowserTeacher{
-  constructor(factory){this.factory=factory;this.closed=false;this.engine=null;this.pending=null;}
+  constructor(factory,{hash=1}={}){if(![1,16,32].includes(hash))throw Error('Invalid hash size');this.hash=hash;this.factory=factory;this.closed=false;this.engine=null;this.pending=null;}
   async init(){
     if(this.engine)return;
     if(!root.crossOriginIsolated||typeof SharedArrayBuffer!=='function')throw Error('WASM requires isolated shared memory');
@@ -44,7 +44,7 @@ class BrowserTeacher{
     });
     const hello=await this.send(['usi'],/^usiok\s*$/);
     if(!hello.some(l=>l.includes('id name Fairy-Stockfish')&&l.includes('b2e693ef')))throw Error('Unexpected WASM version');
-    await this.send(['setoption name UCI_Variant value shogi','setoption name Use NNUE value false','setoption name Threads value 1','setoption name Hash value 1','setoption name Skill Level value 20','setoption name UCI_LimitStrength value false','usinewgame','isready'],/^readyok\s*$/);
+    await this.send(['setoption name UCI_Variant value shogi','setoption name Use NNUE value false','setoption name Threads value 1','setoption name Hash value '+this.hash,'setoption name Skill Level value 20','setoption name UCI_LimitStrength value false','usinewgame','isready'],/^readyok\s*$/);
   }
   send(commands,marker){
     if(this.closed||!this.engine||this.pending)throw Error('WASM command unavailable');
@@ -56,9 +56,37 @@ class BrowserTeacher{
       catch(e){clearTimeout(p.timer);this.pending=null;reject(e);this.close();}
     });
   }
+  // Normal shogi: single-PV play, then independent, full-strength analysis.
+  async play(sfen,turn,legalMoves,history,profile){
+    if(this.closed||!legalMoves.length||![1,-1].includes(turn)||!history||!Number.isInteger(profile.skill)||profile.skill<0||profile.skill>20||![300,700,1500,3000,6000].includes(profile.ms))throw Error('Invalid play request');
+    await this.init();
+    const position='position sfen '+history.initial+(history.moves.length?' moves '+history.moves.join(' '):'');
+    await this.send(['setoption name Skill Level value '+profile.skill,'setoption name MultiPV value 1','isready'],/^readyok\s*$/);
+    const begin=performance.now(),lines=await this.send([position,'go movetime '+profile.ms],/^bestmove\s+/),elapsed=Math.round(performance.now()-begin);
+    const chosen=parse(lines,turn,1,legalMoves);
+    const stats={skill:profile.skill,budgetMs:profile.ms,elapsedMs:elapsed,hashMiB:this.hash,multiPV:1,depth:0,nodes:0};
+    for(const l of lines){
+      const d=l.match(/^info depth (\d+)/),n=l.match(/\bnodes (\d+)/);
+      if(d)stats.depth=Math.max(stats.depth,Number(d[1]));if(n)stats.nodes=Math.max(stats.nodes,Number(n[1]));
+    }
+    // Never change the move because a separate analysis prefers another one.
+    const count=Math.min(3,legalMoves.length);
+    await this.send(['setoption name Skill Level value 20','setoption name MultiPV value '+count,'isready'],/^readyok\s*$/);
+    const analysisLines=await this.send([position,'go movetime 500'],/^bestmove\s+/);
+    const analysis=parse(analysisLines,turn,count,legalMoves);
+    let primary=chosen.primary||analysis.candidates.find(c=>c.move===chosen.bestmove);
+    if(!primary){
+      await this.send(['setoption name MultiPV value 1','isready'],/^readyok\s*$/);
+      const scored=parse(await this.send([position,'go movetime 500 searchmoves '+chosen.bestmove],/^bestmove\s+/),turn,1,[chosen.bestmove]);
+      primary=scored.primary;
+    }
+    // A missing exact evaluation is not a reason to reject a legal final move.
+    primary=primary||{move:chosen.bestmove,pv:[],depth:0,evaluation:null};
+    return {bestmove:chosen.bestmove,depth:primary.depth,candidates:[primary,...analysis.candidates.filter(c=>c.move!==chosen.bestmove)].slice(0,3),search:stats,analysisMismatch:analysis.bestmove!==chosen.bestmove};
+  }
   async candidates(sfen,turn,legalMoves,depth=8,limit=3,options={}){
     if(![1,3].includes(limit))throw Error('Unsupported candidate count');
-    if(![4,8,12].includes(depth))throw Error('Unsupported search depth');
+    if(![2,3,4,6,8,10,12].includes(depth))throw Error('Unsupported search depth');
     if(this.closed||!legalMoves.length||![1,-1].includes(turn))throw Error('WASM invalid request');
     await this.init();
     const count=Math.min(limit,legalMoves.length);

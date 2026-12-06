@@ -65,6 +65,7 @@ async function run(browserType,origin,name){
     await p.waitForFunction(count=>records.length>=count+2||ended!==null||document.querySelector('#status').textContent.includes('エラー'),before.count,{timeout:180000});
     const verified=await p.evaluate(()=>({count:records.length,ended,busy,turn:s.turn,history:history.length,mode:decision?.mode,engine:decision?.engine,status:document.querySelector('#status').textContent}));
     assert.equal(verified.count,before.count+2,verified.status);assert.equal(verified.history,verified.count+1);assert.equal(verified.turn,1);assert.equal(verified.busy,false);assert.equal(verified.mode,expectedMode);assert(verified.engine.includes('Fairy-Stockfish'));
+    if(expectedMode==='normal'){const d=await p.evaluate(()=>decision);assert.equal(d.strengthLevel,4);assert.equal(d.search.skill,0);assert.equal(d.search.budgetMs,300);}
     if(expectedMode==='normal'){
      const check=await p.evaluate(async()=>{
       const pos='position sfen '+sfen(history[0])+' moves '+records.map(r=>GenOhFairy.usi(r.action)).join(' ');
@@ -85,7 +86,12 @@ async function run(browserType,origin,name){
   }
   await page.selectOption('#mode','normal');
   assert(await page.evaluate(()=>rules.max===0&&s.mp.every(n=>n===0)&&document.querySelector('#magic').hidden));
-  const normal=await move(page);assert.equal(normal.mode,'normal');assert.equal(normal.magicEvaluated,0);assert.equal(normal.nodes,1);assert(normal.alternatives.length===3);
+  assert.equal(await page.locator('#depth').inputValue(),'12');
+  const normal=await move(page);assert.equal(normal.mode,'normal');assert.equal(normal.magicEvaluated,0);assert.equal(normal.nodes,1);assert(normal.alternatives.length>=1);
+  assert.equal(normal.strengthLevel,12);assert.equal(normal.search.budgetMs,6000);assert.equal(normal.search.skill,20);assert.equal(normal.search.hashMiB,32);assert.equal(normal.search.multiPV,1);assert(normal.search.depth>0&&normal.search.nodes>0);
+  const beforeStrength=await page.evaluate(()=>JSON.stringify({s,records}));
+  await page.selectOption('#depth','4');assert.equal(await page.evaluate(()=>JSON.stringify({s,records})),beforeStrength,'Strength change reset game');
+  assert.equal(await page.evaluate(()=>rules.depth),4);
   const normalRegression=await exerciseTurns(page,'normal');
   await move(page);
   await page.selectOption('#mode','genoh');
@@ -121,7 +127,7 @@ async function run(browserType,origin,name){
    await offline.goto(origin+(migration?'/gen-oh/test/index.html':prefix+'index.html'),{waitUntil:'domcontentloaded',timeout:20000});
    await offline.waitForURL('**/arena.html',{timeout:20000});
    await offline.waitForFunction(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function');
-   await offline.selectOption('#mode','normal');offlineNormal=await move(offline);
+   await offline.selectOption('#mode','normal');await offline.selectOption('#depth','6');offlineNormal=await move(offline);assert.equal(offlineNormal.search.skill,5);assert.equal(offlineNormal.search.budgetMs,700);
    assert.equal(offlineNormal.mode,'normal');assert.equal(offlineNormal.magicEvaluated,0);
    await offline.selectOption('#mode','genoh');
    await offline.waitForFunction(()=>mode==='genoh'&&records.length===0&&rules.max>0&&!document.querySelector('#magic').hidden);
@@ -130,7 +136,7 @@ async function run(browserType,origin,name){
    offlineGenoh=await move(offline);assert.equal(offlineGenoh.mode,'genoh');assert(offlineGenoh.magicEvaluated>0);
    networkRequests=blockedRequests;
   }finally{blockNetwork=false;if(name==='chromium')await context.setOffline(false);}
-  return {normalRegression,genohRegression,migration,offlineEntry:migration?'existing-test-start-url':'child-index',pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
+  return {normalRegression,genohRegression,migration,offlineEntry:migration?'existing-test-start-url':'child-index',pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,normalMaxSearch:normal.search,strengthChangePreservesGame:true,offlineStrength:offlineNormal.search,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
  }finally{blockNetwork=false;legacyPages=false;await browser.close();}
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,report={};

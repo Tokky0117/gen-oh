@@ -2,6 +2,14 @@
 (function(root){
 'use strict';
 const zero={max:0,recovery:0,initial:0,cost:1};
+// Shared UI levels; standard shogi uses engine skill/time, GEN-OH uses search depth.
+const profiles=Object.freeze({
+ 4:Object.freeze({label:'入門',skill:0,ms:300,depth:4,magicDepth:2}),
+ 6:Object.freeze({label:'初級',skill:5,ms:700,depth:6,magicDepth:3}),
+ 8:Object.freeze({label:'中級',skill:12,ms:1500,depth:8,magicDepth:4}),
+ 10:Object.freeze({label:'上級',skill:20,ms:3000,depth:10,magicDepth:4}),
+ 12:Object.freeze({label:'最強',skill:20,ms:6000,depth:12,magicDepth:4})
+});
 const square=i=>String(9-i%9)+'abcdefghi'[Math.floor(i/9)];
 const usi=a=>a.kind==='drop'?' PLNSGBR'[a.piece]+'*'+square(a.dst):square(a.src)+square(a.dst)+(a.promote?'+':'');
 const score=e=>e.type==='cp'?e.value:(e.winner==='sente'?1:-1)*(100000-Math.min(999,e.moves||0));
@@ -10,7 +18,8 @@ async function choose({E,s,rules,mode,engine,sfen,history,active=()=>true,progre
  const start=performance.now(),side=s.turn,all=E.legal(s,rules),normal=all.filter(a=>a.kind!=='magic');
  const magic=mode==='genoh'&&!E.check(s.board,side)?all.filter(a=>a.kind==='magic'):[];
  invariant(normal.length||magic.length,'No legal action');
- const rows=[];let calls=0;
+ const rows=[];let calls=0,search=null;
+ const profile=profiles[rules.depth];invariant(profile,'Invalid CPU strength');
  const mp=n=>mode==='genoh'?rules.mpValue*(n.mp[0]-n.mp[1]):0;
  async function ask(n,moves,depth,limit,options){
   invariant(active(),'Cancelled');calls++;progress(calls);
@@ -18,12 +27,17 @@ async function choose({E,s,rules,mode,engine,sfen,history,active=()=>true,progre
   invariant(active(),'Cancelled');return result;
  }
  if(normal.length){
-  const result=await ask(s,normal.map(usi),rules.depth,3,mode==='normal'&&history?{history}:undefined);
+  let result;
+  if(mode==='normal'&&history){
+   invariant(active(),'Cancelled');calls++;progress(calls);
+   result=await engine.play(sfen(s),side,normal.map(usi),history,profile);
+   invariant(active(),'Cancelled');search=result.search;
+  }else result=await ask(s,normal.map(usi),profile.depth,3);
   if(result.bestmove)invariant(result.candidates[0]?.move===result.bestmove,'Final move not first in adapter result');
   for(const c of result.candidates){
    const a=normal.find(a=>usi(a)===c.move);invariant(a,'Illegal engine action');
    const n=E.outcomes(s,a,rules)[0];
-   rows.push({a,value:side*(score(c.evaluation)+mp(n)),evaluation:c.evaluation,depth:c.depth??result.depth,pv:c.pv,kind:'normal',analysisMismatch:result.analysisMismatch??false,evaluationRetried:result.evaluationRetried??false});
+   rows.push({a,value:c.evaluation?side*(score(c.evaluation)+mp(n)):null,evaluation:c.evaluation,depth:c.depth??result.depth,pv:c.pv,kind:'normal',analysisMismatch:result.analysisMismatch??false,evaluationRetried:result.evaluationRetried??false});
   }
  }
  // Transitional current prototype: legal transformations are equally likely.
@@ -38,7 +52,7 @@ async function choose({E,s,rules,mode,engine,sfen,history,active=()=>true,progre
     invariant(!E.legal(n,rules).length,'Magic-only continuation cannot be evaluated as normal shogi');
     evaluation=E.check(n.board,n.turn)?{type:'mate',winner:n.turn===1?'gote':'sente',moves:0}:{type:'cp',value:0};
    }else{
-    const result=await ask(n,moves,4,1);
+    const result=await ask(n,moves,profile.magicDepth,1);
     evaluation=result.candidates[0].evaluation;depth=result.depth;pv=result.candidates[0].pv;
    }
    branches.push({piece:E.NAMES[Math.abs(n.board[a.dst])],probability:1/outcomes.length,evaluation,depth,pv,value:side*(score(evaluation)+mp(n))});
@@ -47,8 +61,8 @@ async function choose({E,s,rules,mode,engine,sfen,history,active=()=>true,progre
  }
  if(mode==='genoh')rows.sort((a,b)=>b.value-a.value);
  invariant(rows.length,'Empty engine result');
- return {action:rows[0].a,value:rows[0].value,alternatives:rows.slice(0,3),allCandidates:rows,nodes:calls,ms:Math.round(performance.now()-start),engine:'Fairy-Stockfish WASM 1.1.12',mode,magicEvaluated:magic.length};
+ return {action:rows[0].a,value:rows[0].value,alternatives:rows.slice(0,3),allCandidates:rows,nodes:calls,ms:Math.round(performance.now()-start),engine:'Fairy-Stockfish WASM 1.1.12',mode,magicEvaluated:magic.length,strength:profile.label,strengthLevel:rules.depth,search};
 }
-root.GenOhFairy={choose,usi};
-if(typeof module!=='undefined')module.exports={choose,usi};
+root.GenOhFairy={choose,usi,profiles};
+if(typeof module!=='undefined')module.exports={choose,usi,profiles};
 })(globalThis);

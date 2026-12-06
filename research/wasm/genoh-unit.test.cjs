@@ -12,6 +12,11 @@ function fake(){let calls=0;return {get calls(){return calls;},async candidates(
 (async()=>{
  const engine=fake(),a=await G.choose({E,s:state,rules:normal,mode:'normal',engine,sfen});
  assert.equal(a.magicEvaluated,0);assert.equal(engine.calls,1);assert.equal(a.alternatives.length,3);assert.equal(a.action.kind,'move');
+ assert.equal(G.profiles[12].skill,20);assert.equal(G.profiles[12].ms,6000);assert.equal(G.profiles[4].magicDepth,2);
+ assert.equal(a.strength,'入門');
+ const playEngine={async play(notation,turn,moves,h,p){assert.equal(p.ms,6000);assert.equal(p.skill,20);assert.equal(h.initial,sfen(state));return {bestmove:moves[1],depth:0,candidates:[{move:moves[1],pv:[],evaluation:null,depth:0}],search:{skill:p.skill,budgetMs:p.ms}};}};
+ const played=await G.choose({E,s:state,rules:{...normal,depth:12},mode:'normal',engine:playEngine,sfen,history:{initial:sfen(state),moves:[]}});
+ assert.equal(G.usi(played.action),G.usi(E.legal(state,normal)[1]));assert.equal(played.value,null);assert.equal(played.strength,'最強');
  const e=fake(),s=E.initial(genoh),b=await G.choose({E,s,rules:genoh,mode:'genoh',engine:e,sfen});
  const magic=E.legal(s,genoh).filter(a=>a.kind==='magic');
  assert(magic.length>0);assert.equal(b.magicEvaluated,magic.length);
