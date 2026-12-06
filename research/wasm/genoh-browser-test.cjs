@@ -88,7 +88,7 @@ async function run(browserType,origin,name){
   assert(await page.evaluate(()=>rules.max===0&&s.mp.every(n=>n===0)&&document.querySelector('#magic').hidden));
   assert.equal(await page.locator('#depth').inputValue(),'12');
   const normal=await move(page);assert.equal(normal.mode,'normal');assert.equal(normal.magicEvaluated,0);assert.equal(normal.nodes,1);assert(normal.alternatives.length>=1);
-  assert.equal(normal.strengthLevel,12);assert.equal(normal.search.budgetMs,6000);assert.equal(normal.search.skill,20);assert.equal(normal.search.hashMiB,32);assert.equal(normal.search.multiPV,1);assert(normal.search.depth>0&&normal.search.nodes>0);
+  assert.equal(normal.strengthLevel,12);assert.equal(normal.search.budgetMs,6000);assert.equal(normal.search.skill,20);assert.equal(normal.search.hashMiB,1);assert.equal(normal.search.multiPV,1);assert(normal.search.depth>0&&normal.search.nodes>0);
   const beforeStrength=await page.evaluate(()=>JSON.stringify({s,records}));
   await page.selectOption('#depth','4');assert.equal(await page.evaluate(()=>JSON.stringify({s,records})),beforeStrength,'Strength change reset game');
   assert.equal(await page.evaluate(()=>rules.depth),4);

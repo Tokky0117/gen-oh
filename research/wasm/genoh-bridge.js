@@ -3,7 +3,7 @@ function cancelCPU(){generation++;if(fairy){fairy.close();fairy=null;}busy=false
 async function startCPU(){
  busy=true;render();const token=++generation;
  try{
-  if(!fairy)fairy=new BrowserTeacher(()=>Stockfish(),{hash:mode==='normal'?32:16});
+  if(!fairy)fairy=new BrowserTeacher(()=>Stockfish(),{hash:1});
   const result=await GenOhFairy.choose({E,s,rules,mode,engine:fairy,sfen,history:mode==='normal'?{initial:sfen(history[0]),moves:records.map(r=>GenOhFairy.usi(r.action))}:undefined,active:()=>token===generation,progress:n=>{if(token===generation)$('status').textContent='Fairy-Stockfish 思考中…（評価 '+n+' 件）';}});
   if(token!==generation)return;
   if(!E.legal(s,rules).some(a=>JSON.stringify(a)===JSON.stringify(result.action)))throw Error('非合法着手');
