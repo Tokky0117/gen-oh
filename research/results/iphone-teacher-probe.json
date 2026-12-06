@@ -1,0 +1,37 @@
+{
+  "date_jst": "2026-12-06",
+  "source": "user-reported device result",
+  "browser": "iPhone Safari (reported userAgent: iPhone OS 18_7; Safari Version/27.2)",
+  "url": "https://tokky0117.github.io/gen-oh/test/teacher-probe/",
+  "secureContext": true,
+  "isolated": true,
+  "sharedArrayBuffer": true,
+  "worker": {
+    "isolated": true,
+    "sharedMemory": true,
+    "previous": 41,
+    "value": 42
+  },
+  "pass": true,
+  "scope": "shared WebAssembly memory only; no teacher engine loaded",
+  "ci": {
+    "run": 47604696224,
+    "job": 145940548956,
+    "conclusion": "failure",
+    "nativeTeacherBrowserTest": "success",
+    "wasm": {
+      "chromium": {
+        "plain": "SharedArrayBuffer undefined",
+        "isolated": "timeout",
+        "sw": "timeout"
+      },
+      "webkit": {
+        "plain": "SharedArrayBuffer undefined",
+        "isolated": "timeout",
+        "sw": "timeout"
+      }
+    },
+    "pagesRun": 47604696246,
+    "pagesConclusion": "success"
+  }
+}

@@ -219,5 +219,13 @@ V8隔離実行環境で原ルール・モデル・探索モジュールと新Wor
 
 前回の自作5構成の[公開Actions](https://github.com/Tokky0117/gen-oh/actions/runs/47603980396)は成功。既存ゲームと分離した診断ページを追加し、外部AI配布なしでService Worker経由の共有WebAssemblyメモリの可否を確認する構成とした。WASMの直接ヘッダー・Service Worker・ヘッダーなしの比較、実教師HTTPブリッジのChromium/WebKit試験を追加。追加JSの構文確認のみ実施、ブラウザ試験と公開結果は未確認。公式WASMはネイティブ教師と同一バイナリではなく、比較・同等性確認が必要。詳細は [WASM研究手順](../research/wasm/README.md)。
 
+## iPhone実機の共有メモリ確認とWASM試験の修正（2026-12-06）
+
+[実機結果JSON](../research/results/iphone-teacher-probe.json)。ユーザー報告のiPhone Safariで secureContext、crossOriginIsolated、SharedArrayBuffer、Worker内の分離・共有メモリがすべて true。共有WebAssemblyメモリをWorker側で41から42に更新し、Window側で確認できた（pass=true）。[公開Actions](https://github.com/Tokky0117/gen-oh/actions/runs/47604696246)も成功。公開ページの共有メモリ必要条件を1台で確認したもので、教師AI本体の起動は未確認。
+
+[研究CI 47604696224](https://github.com/Tokky0117/gen-oh/actions/runs/47604696224/job/145940548956)は全体として失敗。Chromium・WebKitの非分離条件はSharedArrayBuffer未定義、直接分離とService Worker分離では両ブラウザとも分離=true・SharedArrayBuffer=functionだが15秒タイムアウト。一方、既存ネイティブ教師のSHA固定バイナリを使う両ブラウザ対局試験ステップは成功した（CPU先手・人間の応手・CPU次手、各ブラウザ3手）。
+
+WASM試験コードのMultiPV設定完了を検出する正規表現などに余分なバックスラッシュがあり、正常応答を見逃す不具合を発見。該当する文字列分割・候補抽出・JSON末尾改行も修正した。構文とreadyok、bestmove、MultiPVのサンプル正規表現3件を確認済み。失敗段階、直近応答、完了した静的評価を保存するよう変更。修正後CIの実行結果は未確認であり、これが唯一の原因とは断定しない。外部AIの配布・ゲーム本体の変更なし。
+
 ## 以前の研究
 過去チャットでPythonによる試作・調整が報告されたが、元データ・結果を現行GitHubで確認できていない。再現可能な資料が確認できるまでは実績値に加えない。

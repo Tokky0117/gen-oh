@@ -34,7 +34,7 @@ async function probe(browserType,mode){
  }
  return await page.evaluate(async({fixtures})=>{
   const env={isolated:crossOriginIsolated,sharedArrayBuffer:typeof SharedArrayBuffer,wasm:typeof WebAssembly};
-  let engine;
+  let engine,stage='startup',lastOutput=[],staticResult;
   const timeout=(p,ms=15000)=>{let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),ms);})]).finally(()=>clearTimeout(timer));};
   try{
    const t=performance.now();
@@ -42,17 +42,20 @@ async function probe(browserType,mode){
    const lines=[];let waiter=null;
    engine.addMessageListener(line=>{for(const l of String(line).split('\n')){lines.push(l);if(waiter&&waiter.pattern.test(l)){const w=waiter;waiter=null;w.resolve();}}});
    async function send(commands,pattern){
-    lines.length=0;
+    lines.length=0;lastOutput=lines;
     const promise=new Promise(resolve=>{waiter={pattern,resolve};});
     for(const c of commands)engine.postMessage(c);
     await timeout(promise);return lines.join('\n');
    }
+   stage='usi handshake';
    const hello=await send(['usi'],/^usiok\s*$/);
+   stage='engine configuration';
    await send(['setoption name UCI_Variant value shogi','setoption name Use NNUE value false','setoption name Threads value 1','setoption name Hash value 1','isready'],/^readyok\s*$/);
    const startupMs=performance.now()-t;
    function key(sfen){const [board,turn,hand]=sfen.trim().split(/\s+/);const pieces={};for(const m of hand.matchAll(/(\d*)([PLNSGBRplnsgbr])/g))pieces[m[2]]=Number(m[1]||1);return JSON.stringify([board,turn,Object.entries(pieces).sort()]);}
    const result=[];const start=performance.now();
    for(const f of fixtures){
+    stage='static evaluation: '+f.name;
     const begin=performance.now();
     const out=await send(['position sfen '+f.sfen,'d','eval','isready'],/^readyok\s*$/);
     const s=out.match(/^Sfen:\s*(.+)$/m);
@@ -63,15 +66,18 @@ async function probe(browserType,mode){
     result.push({name:f.name,pass,score,ms:performance.now()-begin,...(!pass?{output:out.slice(-1500)}:{})});
    }
    const byName=Object.fromEntries(result.map(r=>[r.name,r]));
+   staticResult={engine:hello.split('\n').find(s=>s.startsWith('id name')),startupMs,batchMs:performance.now()-start,total:result.length,passed:result.filter(r=>r.pass).length,rookOverPawn:byName.rook.score>byName.pawn.score,results:result};
+   stage='MultiPV configuration';
    const startSfen='lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';
-   await send(['setoption name MultiPV value 3','isready'],/^readyok\\s*$/);
+   await send(['setoption name MultiPV value 3','isready'],/^readyok\s*$/);
+   stage='depth 8 MultiPV search';
    const search=await send(['position sfen '+startSfen,'go depth 8'],/^bestmove /);
-   const groups={};for(const line of search.split('\\n')){const m=line.match(/^info depth (\\d+).*?\\bmultipv (\\d+) score (cp|mate) ([+-]?\\d+) (?!lowerbound|upperbound).*?\\bpv (.+)$/);if(m){const group=groups[m[1]]??={};group[m[2]]={type:m[3],value:Number(m[4]),pv:m[5].trim().split(/\\s+/)};}}
+   const groups={};for(const line of search.split('\n')){const m=line.match(/^info depth (\d+).*?\bmultipv (\d+) score (cp|mate) ([+-]?\d+) (?!lowerbound|upperbound).*?\bpv (.+)$/);if(m){const group=groups[m[1]]??={};group[m[2]]={type:m[3],value:Number(m[4]),pv:m[5].trim().split(/\s+/)};}}
    const depth=Object.keys(groups).map(Number).sort((a,b)=>b-a).find(d=>Object.keys(groups[d]).length===3);
    const candidates=depth?Object.values(groups[depth]):[];
-   const bestmove=search.match(/^bestmove (\\S+)/m)?.[1];
+   const bestmove=search.match(/^bestmove (\S+)/m)?.[1];
    return {...env,status:'evaluated',engine:hello.split('\n').find(s=>s.startsWith('id name')),startupMs,batchMs:performance.now()-start,total:result.length,passed:result.filter(r=>r.pass).length,rookOverPawn:byName.rook.score>byName.pawn.score,bestmove,depth,candidates,results:result};
-  }catch(e){return {...env,status:'unavailable',error:String(e)};}
+  }catch(e){return {...env,status:'unavailable',stage,error:String(e),...(staticResult?{staticResult}:{}),lastOutput:lastOutput.slice(-12)};}
   finally{try{engine?.terminate();}catch(e){}}
  },{fixtures});
  }finally{await browser.close();}
@@ -91,8 +97,9 @@ async function probe(browserType,mode){
   if(t.status!=='evaluated')continue;
   t.legalBestmove=legal(initial()).some(a=>usi(a)===t.bestmove);
   t.legalCandidates=t.candidates?.length===3&&t.candidates.every(c=>{let state=initial();return c.pv.every(move=>{const a=legal(state).find(a=>usi(a)===move);if(!a)return false;state=advance(state,a);return true;});});
+  console.log('legality',JSON.stringify({engine:t.engine,legalBestmove:t.legalBestmove,legalCandidates:t.legalCandidates,depth:t.depth}));
  }
- fs.writeFileSync(process.argv[4],JSON.stringify(report,null,2)+'\\n');
+ fs.writeFileSync(process.argv[4],JSON.stringify(report,null,2)+'\n');
  const usable=Object.values(report.tests).some(t=>t.status==='evaluated'&&t.total===t.passed&&t.rookOverPawn&&t.legalBestmove&&t.legalCandidates);
  if(!usable)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exit(1);});

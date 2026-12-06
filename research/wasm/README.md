@@ -21,3 +21,5 @@ GPLv3: 公開WASMの対応ソース・ビルド手順・ライセンス表示等
 研究用CIでは公式WASM 1.1.12を非公開のローカルHTTPサーバーで、ヘッダーなし・直接ヘッダーあり・Service Worker経由の3条件、Chromium/WebKitで比較する。28局面の静的評価に加え、通常将棋の深さ8・MultiPV3の候補と読み筋を合法手照合する。WASMは既存のネイティブ教師と同一バイナリ・同一バージョンではない。別途、既存のSHA固定ネイティブ教師に対する対戦画面の実ブラウザ試験（CPUが先手、計3手）を行う。結果はActionsにJSON保存する。
 
 参考: [MDN COOP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy)、[MDN COEP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy)、[Service Workerによる分離方式の先行例](https://github.com/gzuidhof/coi-serviceworker)、[GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html)。外部AIの公開配布は対応ソース・ライセンス表示・結合形態の確認とユーザー承認を経る。今回は外部AI配布・本番変更なし。
+
+追記: 2026-12-06、ユーザーのiPhone実機で共有メモリ診断が成功（[JSON](../results/iphone-teacher-probe.json)）。[研究CI](https://github.com/Tokky0117/gen-oh/actions/runs/47604696224)のネイティブ教師ブラウザ試験は成功、WASM探索試験はタイムアウト。応答検出を修正し、失敗段階と直近の出力を記録する構成に変更。修正後のCI結果は未確認。
