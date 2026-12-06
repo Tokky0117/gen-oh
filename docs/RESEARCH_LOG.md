@@ -274,3 +274,6 @@ WASM試験コードのMultiPV設定完了を検出する正規表現などに余
 
 ## D18/D19と専用版試験成功（2026-12-06）
 [CI 47608352104](https://github.com/Tokky0117/gen-oh/actions/runs/47608352104) 全ステップ成功。両ブラウザの深さ4/8/12、初手7g7f +92cp、9資産キャッシュ、配信元停止後再起動と着手を確認。Chromiumはオフラインエミュレーション併用、WebKitは配信元停止のみ（遮断7件）。iPhone実機未検証。D18で幻王開発環境へ統合、D19でPrivateとCloudflare本人限定運用に変更。GitHub API visibility=privateを確認。旧公開案を停止、developのPages workflowをデプロイしない手動確認のみに変更。Cloudflare設定未実施。mainは変更なし。
+
+## D20（2026-12-06）
+ユーザーはカード登録不要を優先し、Cloudflareを中止、アプリ・リポジトリをPublic運用に変更。APIでvisibility=publicを確認。従来Pagesワークフローをdevelopに復元（外部エンジン配信なし）。Pages設定・URL復旧未確認。コード・モデル・mainは変更なし。

@@ -25,7 +25,9 @@
 | D17 | Fairy-Stockfishを主将棋思考エンジンとして採用し、まず実装する。自作将棋思考エンジンは必要性が再度出るまで触らない | ユーザー明示指示（2026-12-06）。D09の自作優先を停止。D08/D10/D14の自作開発は保留。公開配布・独自コードのライセンス変更・main公開は別途確認 |
 
 | D18 | 幻王開発環境の対戦形式を選択可能にし、通常将棋ではFairy-Stockfishをそのまま使用、幻王では基本エンジンとして採用 | ユーザー明示指示。専用通常将棋アプリの独立公開案を撤回 |
-| D19 | GitHub Free Private、本人のみアクセス可能、Cloudflare無料枠、GPLv3文書・著作権・バージョン・改造・ビルド・NNUE情報・アプリ内表示を管理。個人利用中非公開、一般配布時にGPL適用範囲と対応ソース確認 | ユーザー確定。Private化をAPIで確認、Cloudflare未設定。詳細は [運用方針](OPERATING_POLICY.md) |
+| D19 | GitHub Free Private、本人のみアクセス可能、Cloudflare無料枠、GPLv3文書・著作権・バージョン・改造・ビルド・NNUE情報・アプリ内表示を管理。個人利用中非公開、一般配布時にGPL適用範囲と対応ソース確認 | 当時確定。D20で非公開・Cloudflare部分を撤回。詳細は [運用方針](OPERATING_POLICY.md) |
+
+| D20 | アプリ公開・リポジトリPublicに変更、Cloudflare/Access中止、GitHub Pages無料運用へ戻す。GPLv3の配布条件遵守・ライセンス管理・Fairy-Stockfish採用・自作AI停止は継続 | ユーザー明示指示。APIでPublic確認。既存Pages配信をdevelopで復元、エンジン配布は適用範囲等の確認後。main変更なし |
 
 ## 実装上の選択・暫定判断
 - GitHub Actionsによるルート本番・test/試作公開。別リポジトリ案は撤回し gen-oh に集約。gen-oh-release は不要だが削除していない。

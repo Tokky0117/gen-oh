@@ -1,7 +1,7 @@
 # 公開・運用手順
 
-## 現行（D19）
-Private化を2026-12-06にAPIで確認。Cloudflare無料・本人限定を採用。詳細は [運用方針](OPERATING_POLICY.md)。Cloudflare未設定。以下の旧Pages手順は履歴であり、今後のデプロイ手順ではない。developのPagesワークフローは非公開方針により停止。mainの旧定義は未変更。
+## 現行（D20）
+2026-12-06にPublic化をAPIで確認。Cloudflareは中止。GitHub Pages無料運用を復元する。詳細は [運用方針](OPERATING_POLICY.md)。developの旧Pagesワークフローを復元。Pages設定・URL復旧未確認。外部エンジン配信は含まない。main未変更。
 
 リポジトリ: Tokky0117/gen-oh。公開GitHub Pagesであり、アクセスをユーザー本人に限定していない。
 

@@ -2,11 +2,11 @@
 
 将棋×戦略RPG。通常の将棋にMPと魔法を加えた、iPhoneで遊べる個人用PWAを開発する。
 現行試作は v0.2.1、自作簡易CPUとの対局が可能。正式版は未公開。
-方針: Fairy-Stockfishを主将棋思考エンジンとして採用（D17）。自作将棋AIの開発は停止。幻王開発環境内の通常将棋・幻王両モードに統合する（D18）。D19によりPrivate・本人限定運用。
+方針: Fairy-Stockfishを主将棋思考エンジンとして採用（D17）。自作将棋AIの開発は停止。幻王開発環境内の通常将棋・幻王両モードに統合する（D18）。D20によりPublic・GitHub Pages無料運用に戻す。
 
 ## 環境
-- **現行方針:** GitHub Private（確認済み）、Cloudflare無料枠＋Access（未設定）。[運用・ライセンス方針](docs/OPERATING_POLICY.md)。
-- 以下は旧GitHub Pagesの履歴URLであり、現行の利用先ではない。
+- **現行方針:** GitHub Public（確認済み）、GitHub Pages無料運用。Cloudflare不要。[運用・ライセンス方針](docs/OPERATING_POLICY.md)。
+- 以下は従来のPages URL。復旧状態は未確認。
 - [幻王 TEST](https://tokky0117.github.io/gen-oh/test/) — develop
 - [幻王](https://tokky0117.github.io/gen-oh/) — main（正式公開前の案内）
 - GitHub Actionsによる公開。ゲームの本番反映は明示承認後のみ。

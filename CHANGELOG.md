@@ -2,6 +2,9 @@
 
 日付は日本時間。古い作業の正確な実施日は未確認のため、コミットで識別する。
 
+## 2026-12-06 — Public・GitHub Pages運用へ戻す
+- D20記録。Public確認、Cloudflare中止、developの従来Pagesワークフロー復元。外部エンジン配信・main変更なし。URL復旧未確認。
+
 ## 2026-12-06 — 非公開運用・幻王統合方針確定
 - D18/D19を記録。Private化確認、develop旧Pages配信停止。ブラウザ専用版試験成功を記録。Cloudflare設定・統合実装は未完了、main変更なし。
 
