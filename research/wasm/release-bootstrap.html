@@ -15,6 +15,8 @@ async function run(){
  try{
   if(!isSecureContext||!navigator.serviceWorker)throw Error('Service Workerを利用できません');
   const scope=new URL('./',location.href),expected=new URL('sw.js',scope).href;
+  // A previously installed worker can serve this entry offline; registering again may require network.
+  if(navigator.serviceWorker.controller?.scriptURL===expected){location.replace(new URL('arena.html',scope).href);return;}
   const reg=await timeout(navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}));
   if(reg.scope!==scope.href)throw Error('Service Worker scope mismatch');
   await timeout(new Promise(resolve=>{

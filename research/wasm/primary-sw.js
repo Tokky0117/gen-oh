@@ -1,6 +1,6 @@
 // Primary arena only. No network needed after successful pre-cache.
 const scope=new URL(self.registration.scope);
-const key='gen-oh-fairy-primary-v1:'+scope.pathname;
+const key='gen-oh-fairy-primary-__BUILD_ID__:'+scope.pathname;
 const assets=['index.html','arena.html','stockfish.js','stockfish.wasm','stockfish.worker.js','teacher-client.js','NOTICES.html','AUTHORS','Copying.txt'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(key);

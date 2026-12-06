@@ -31,6 +31,12 @@ try{
  fs.writeFileSync(path.join(dest,'arena.html'),arena);
  fs.writeFileSync(path.join(root,'test','shogi-arena.html'),build(false));
  fs.writeFileSync(path.join(dest,'NOTICES.html'),'<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>外部AIの表示</title><h1>外部AIについて（配布候補・未承認）</h1><p>Fairy-Stockfish WASM 1.1.12 / '+commit+' / GPLv3</p><p><a href="./AUTHORS">著作者</a> / <a href="./Copying.txt">GPLv3全文</a> / <a href="./'+sourceName+'">固定コミットのソースアーカイブ</a></p><p>対応ソースとしての完全性と独自コードへの適用範囲は未確定。公開不可の研究用ビルド。</p><p><a href="https://github.com/fairy-stockfish/fairy-stockfish.wasm/tree/'+commit+'">上流ソース・ビルド手順</a></p><p><a href="./index.html">対戦に戻る</a></p></html>');
+ // Change the SW cache version whenever any precached file or SW template changes.
+ if(mode==='primary'){
+  const h=createHash('sha256');
+  for(const name of ['index.html','arena.html','stockfish.js','stockfish.wasm','stockfish.worker.js','teacher-client.js','NOTICES.html','AUTHORS','Copying.txt','sw.js'])h.update(name+'\n'+sha(path.join(dest,name))+'\n');
+  const file=path.join(dest,'sw.js');fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('__BUILD_ID__',h.digest('hex')));
+ }
  const report={root,dest,mode:mode||'comparison',sourceName,sourceSha256:sha(sourceArchive),sourceBytes:fs.statSync(sourceArchive).size,sourceEntryCount:sourceList.length,packageVerified:true,publicReleaseApproved:false};
  fs.writeFileSync(path.join(root,'manifest.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));
 }catch(e){fs.rmSync(root,{recursive:true,force:true});throw e;}

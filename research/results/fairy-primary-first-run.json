@@ -1,0 +1,24 @@
+{
+  "workflow": "https://github.com/Tokky0117/gen-oh/actions/runs/47607775352",
+  "job": 145950219949,
+  "conclusion": "failure",
+  "tests": {
+    "chromium": {
+      "pass": true,
+      "teacherMove": "7g7f",
+      "teacherScore": 92,
+      "shallowMove": "7g7f",
+      "shallowDepth": 4,
+      "offlineMove": "7g7f",
+      "offline": true,
+      "isolatedScope": true,
+      "notices": true,
+      "license": true
+    },
+    "webkit": {
+      "pass": false,
+      "error": "page.reload: WebKit encountered an internal error"
+    }
+  },
+  "actualIPhoneVerified": false
+}
