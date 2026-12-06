@@ -1,0 +1,374 @@
+{
+  "environment": {
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "node": "v24.22.3"
+  },
+  "model": {
+    "label": "search",
+    "sha256": "5aca018c6b09ffc5d34c5e28d5f490d5407e2361e1a1997acec830da08a9c44a",
+    "dataset_positions": 1000000,
+    "training_positions": 725440
+  },
+  "teacher": {
+    "version": "Fairy-Stockfish 14 LB",
+    "nnue": false,
+    "threads": 1,
+    "hash_mib": 1,
+    "sha256": "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99"
+  },
+  "seed": 20261206,
+  "reports": {
+    "50-50": {
+      "settings": {
+        "timeMs": 50,
+        "evalCount": 64,
+        "openings": 4,
+        "maxPlies": 128,
+        "referenceDepth": 8,
+        "maxDepth": 12,
+        "quietDepth": 1
+      },
+      "timed_cpu_core": 2,
+      "results": {
+        "n": 8,
+        "win": 0,
+        "draw": 0,
+        "loss": 8,
+        "unresolved": 0,
+        "complete_opening_pairs": 4,
+        "pawn_drop_mates_excluded": 0,
+        "win_rate": 0,
+        "score_rate": 0,
+        "score_rate_bounds": [
+          0,
+          0
+        ],
+        "paired_hoeffding_95": [
+          0,
+          0.679
+        ]
+      },
+      "custom_completed_depth_counts": {
+        "1": 48,
+        "2": 82
+      },
+      "audit": {
+        "settings": {
+          "reference_depth": 8,
+          "thresholds_cp": [
+            200,
+            400,
+            800
+          ],
+          "adjudication": "fixed_depth_fresh_hash_sfen",
+          "score_direction": "sente_positive"
+        },
+        "custom": {
+          "moves": 130,
+          "numeric_pairs": 112,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 46,
+              "rate": 0.4107,
+              "confirmed_same_root": 25,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 400,
+              "n": 27,
+              "rate": 0.2411,
+              "confirmed_same_root": 14,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 800,
+              "n": 9,
+              "rate": 0.0804,
+              "confirmed_same_root": 3,
+              "forced_mate_against": 0
+            }
+          ],
+          "new_mate_against": 6,
+          "missed_mate": 0
+        },
+        "teacher": {
+          "moves": 134,
+          "numeric_pairs": 114,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 17,
+              "rate": 0.1491,
+              "confirmed_same_root": 6,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 400,
+              "n": 9,
+              "rate": 0.0789,
+              "confirmed_same_root": 3,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 800,
+              "n": 1,
+              "rate": 0.0088,
+              "confirmed_same_root": 0,
+              "forced_mate_against": 0
+            }
+          ],
+          "new_mate_against": 0,
+          "missed_mate": 0
+        }
+      },
+      "game_plies": [
+        29,
+        20,
+        28,
+        29,
+        26,
+        39,
+        49,
+        44
+      ]
+    },
+    "500-50": {
+      "settings": {
+        "timeMs": 500,
+        "evalCount": 64,
+        "openings": 4,
+        "maxPlies": 128,
+        "referenceDepth": 8,
+        "maxDepth": 12,
+        "quietDepth": 1,
+        "fairyTimeMs": 50
+      },
+      "timed_cpu_core": 2,
+      "results": {
+        "n": 8,
+        "win": 0,
+        "draw": 0,
+        "loss": 8,
+        "unresolved": 0,
+        "complete_opening_pairs": 4,
+        "pawn_drop_mates_excluded": 0,
+        "win_rate": 0,
+        "score_rate": 0,
+        "score_rate_bounds": [
+          0,
+          0
+        ],
+        "paired_hoeffding_95": [
+          0,
+          0.679
+        ]
+      },
+      "custom_completed_depth_counts": {
+        "1": 4,
+        "2": 96,
+        "3": 62,
+        "4": 3
+      },
+      "audit": {
+        "settings": {
+          "reference_depth": 8,
+          "thresholds_cp": [
+            200,
+            400,
+            800
+          ],
+          "adjudication": "fixed_depth_fresh_hash_sfen",
+          "score_direction": "sente_positive"
+        },
+        "custom": {
+          "moves": 165,
+          "numeric_pairs": 143,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 53,
+              "rate": 0.3706,
+              "confirmed_same_root": 26,
+              "forced_mate_against": 1
+            },
+            {
+              "cp": 400,
+              "n": 27,
+              "rate": 0.1888,
+              "confirmed_same_root": 15,
+              "forced_mate_against": 1
+            },
+            {
+              "cp": 800,
+              "n": 9,
+              "rate": 0.0629,
+              "confirmed_same_root": 3,
+              "forced_mate_against": 1
+            }
+          ],
+          "new_mate_against": 4,
+          "missed_mate": 0
+        },
+        "teacher": {
+          "moves": 169,
+          "numeric_pairs": 143,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 23,
+              "rate": 0.1608,
+              "confirmed_same_root": 7,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 400,
+              "n": 4,
+              "rate": 0.028,
+              "confirmed_same_root": 1,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 800,
+              "n": 0,
+              "rate": 0,
+              "confirmed_same_root": 0,
+              "forced_mate_against": 0
+            }
+          ],
+          "new_mate_against": 0,
+          "missed_mate": 0
+        }
+      },
+      "game_plies": [
+        39,
+        32,
+        60,
+        39,
+        44,
+        37,
+        41,
+        42
+      ]
+    },
+    "500-500": {
+      "settings": {
+        "timeMs": 500,
+        "evalCount": 64,
+        "openings": 4,
+        "maxPlies": 128,
+        "referenceDepth": 8,
+        "maxDepth": 12,
+        "quietDepth": 1
+      },
+      "timed_cpu_core": 3,
+      "results": {
+        "n": 8,
+        "win": 0,
+        "draw": 0,
+        "loss": 8,
+        "unresolved": 0,
+        "complete_opening_pairs": 4,
+        "pawn_drop_mates_excluded": 0,
+        "win_rate": 0,
+        "score_rate": 0,
+        "score_rate_bounds": [
+          0,
+          0
+        ],
+        "paired_hoeffding_95": [
+          0,
+          0.679
+        ]
+      },
+      "custom_completed_depth_counts": {
+        "1": 4,
+        "2": 79,
+        "3": 87,
+        "4": 2
+      },
+      "audit": {
+        "settings": {
+          "reference_depth": 8,
+          "thresholds_cp": [
+            200,
+            400,
+            800
+          ],
+          "adjudication": "fixed_depth_fresh_hash_sfen",
+          "score_direction": "sente_positive"
+        },
+        "custom": {
+          "moves": 172,
+          "numeric_pairs": 153,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 58,
+              "rate": 0.3791,
+              "confirmed_same_root": 39,
+              "forced_mate_against": 1
+            },
+            {
+              "cp": 400,
+              "n": 28,
+              "rate": 0.183,
+              "confirmed_same_root": 15,
+              "forced_mate_against": 1
+            },
+            {
+              "cp": 800,
+              "n": 9,
+              "rate": 0.0588,
+              "confirmed_same_root": 5,
+              "forced_mate_against": 0
+            }
+          ],
+          "new_mate_against": 5,
+          "missed_mate": 0
+        },
+        "teacher": {
+          "moves": 176,
+          "numeric_pairs": 154,
+          "thresholds": [
+            {
+              "cp": 200,
+              "n": 19,
+              "rate": 0.1234,
+              "confirmed_same_root": 3,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 400,
+              "n": 5,
+              "rate": 0.0325,
+              "confirmed_same_root": 2,
+              "forced_mate_against": 0
+            },
+            {
+              "cp": 800,
+              "n": 2,
+              "rate": 0.013,
+              "confirmed_same_root": 1,
+              "forced_mate_against": 0
+            }
+          ],
+          "new_mate_against": 0,
+          "missed_mate": 0
+        }
+      },
+      "game_plies": [
+        23,
+        30,
+        56,
+        41,
+        44,
+        55,
+        41,
+        58
+      ]
+    }
+  }
+}
