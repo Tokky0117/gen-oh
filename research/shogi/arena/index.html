@@ -35,6 +35,7 @@ small{display:block;line-height:1.5}
 <button id="start" type="button">対局開始・やり直し</button>
 </div>
 <small id="availability"></small>
+<small id="probe-link" hidden><a href="./teacher-probe/">教師AIのブラウザ互換性確認（公開研究版）</a></small>
 <p id="status" role="status">準備中</p>
 <div class="layout">
 <div><p id="other"></p><div id="board" aria-label="将棋盤"></div><div id="hand" aria-label="自分の持駒"></div>
@@ -57,6 +58,7 @@ function addOption(value,text,disabled=false){const o=document.createElement('op
 for(const [id,spec] of Object.entries(registry))addOption(id,spec.label);
 addOption('teacher','教師AI — Fairy-Stockfish 14 LB'+(teacherEnabled?'':'（ローカル研究版のみ）'),!teacherEnabled);
 model.value='1m';
+$('probe-link').hidden=teacherEnabled;
 $('availability').textContent=teacherEnabled?'教師AIはローカルの検証済みバイナリを使用。深さ8上限。':'公開テスト版は自作AIのみ対局可能。教師AIはローカル研究版で利用可能（このページには外部AIを配布していません）。';
 model.addEventListener('change',()=>{budget.disabled=model.value==='teacher';});
 let worker,url,state,actions=[],end,busy=true,selected,options,config,rows=[],timer;

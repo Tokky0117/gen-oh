@@ -11,3 +11,13 @@ Threads=1でも現行上流ビルドはpthread/共有メモリを必要とする
 - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy
 - https://www.gnu.org/licenses/gpl-faq.html
 GPLv3: 公開WASMの対応ソース・ビルド手順・ライセンス表示等が必要。独自コードとの結合形態に応じた適用範囲は未確定。公開リポジトリであることだけでは十分でない。ユーザー承認なしに配布やライセンス変更をしない。
+
+## Pages向けオリジン間分離研究（2026-12-06）
+
+対象は独立ディレクトリ `/test/teacher-probe/` のみ。Service WorkerでCOOP: same-origin、COEP: require-corp、CORP: same-originを付加し、再読み込み後にWindow・Worker間で共有WebAssemblyメモリとAtomicsの往復を検証する。ゲーム本体のService Workerやキャッシュは変更しない。公開するのは診断コードのみで、外部AIは配布しない。
+
+[互換性診断ページ](https://tokky0117.github.io/gen-oh/test/teacher-probe/)。成功は教師AI実行の必要条件の一つで、起動・対局・棋力を保証しない。GitHub PagesとiPhone Safariでの実測は未取得。
+
+研究用CIでは公式WASM 1.1.12を非公開のローカルHTTPサーバーで、ヘッダーなし・直接ヘッダーあり・Service Worker経由の3条件、Chromium/WebKitで比較する。28局面の静的評価に加え、通常将棋の深さ8・MultiPV3の候補と読み筋を合法手照合する。WASMは既存のネイティブ教師と同一バイナリ・同一バージョンではない。別途、既存のSHA固定ネイティブ教師に対する対戦画面の実ブラウザ試験（CPUが先手、計3手）を行う。結果はActionsにJSON保存する。
+
+参考: [MDN COOP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy)、[MDN COEP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy)、[Service Workerによる分離方式の先行例](https://github.com/gzuidhof/coi-serviceworker)、[GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html)。外部AIの公開配布は対応ソース・ライセンス表示・結合形態の確認とユーザー承認を経る。今回は外部AI配布・本番変更なし。

@@ -115,3 +115,5 @@ node research/shogi/arena/server.cjs "$work/fairy-stockfish"
 ```
 
 ローカルランナーはループバックにのみバインドし、外部エンジン配布やゲーム本体への統合をしない。公開版で教師AIを有効にするには、ブラウザの共有メモリ条件・配布方法・GPLv3対応を別途確認し承認を得る。持将棋・入玉宣言は未対応。実機・実教師での新規対局は未検証。
+
+教師AIのiPhone利用準備: [ブラウザ互換性診断](https://tokky0117.github.io/gen-oh/test/teacher-probe/) は外部AIを含まない独立ページ。公開版での教師対戦は未実装。詳細は [WASM研究](../wasm/README.md)。

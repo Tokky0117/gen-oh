@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幻王 教師AIブラウザ互換性研究</title>
+<style>body{max-width:38rem;margin:0 auto;padding:1rem;font:16px/1.6 system-ui,sans-serif;color-scheme:light dark}button{font:inherit;min-height:44px}pre{white-space:pre-wrap;overflow-wrap:anywhere}h1{font-size:1.4rem}</style>
+<h1>教師AIのブラウザ互換性</h1>
+<p>教師AIに必要な共有メモリを、この端末のブラウザで確認します。外部AI本体は含まれていません。</p>
+<button id="run">互換性を確認</button> <button id="copy" disabled>結果をコピー</button>
+<p id="status" role="status">未確認</p><pre id="result"></pre>
+<p><a href="../shogi-arena.html">通常将棋の対戦に戻る</a></p>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const scope=new URL('./',location.href), flag='coi-retry';
+let report;
+function timeout(p,ms=10000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('タイムアウト')),ms);})]).finally(()=>clearTimeout(timer));}
+async function run(){
+  $('run').disabled=true;$('copy').disabled=true;$('status').textContent='確認中';
+  report={userAgent:navigator.userAgent,secureContext:isSecureContext,isolated:crossOriginIsolated===true,sharedArrayBuffer:typeof SharedArrayBuffer==='function',worker:null,pass:false};
+  try{
+    if(!isSecureContext||!navigator.serviceWorker)throw Error('セキュアなService Worker環境が必要です');
+    if(!crossOriginIsolated){
+      const reg=await timeout(navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}));
+      if(reg.scope!==scope.href)throw Error('研究用Service Workerの範囲が一致しません');
+      await timeout(new Promise(resolve=>{
+        const check=()=>{if(navigator.serviceWorker.controller?.scriptURL===new URL('sw.js',scope).href){navigator.serviceWorker.removeEventListener('controllerchange',check);resolve();}};
+        navigator.serviceWorker.addEventListener('controllerchange',check);check();
+      }));
+      if(!new URL(location.href).searchParams.has(flag)){
+        const url=new URL(location.href);url.searchParams.set(flag,'1');location.replace(url.href);return;
+      }
+      throw Error('再読み込み後もオリジン間分離が有効になりません');
+    }
+    const memory=new WebAssembly.Memory({initial:1,maximum:1,shared:true});
+    const array=new Int32Array(memory.buffer);Atomics.store(array,0,41);
+    const worker=new Worker('./shared-worker.js');
+    try{
+      report.worker=await timeout(new Promise((resolve,reject)=>{
+        worker.onmessage=e=>resolve(e.data);
+        worker.onerror=e=>reject(Error(e.message||'Worker起動失敗'));
+        worker.postMessage(memory.buffer);
+      }));
+    }finally{worker.terminate();}
+    report.pass=report.isolated&&report.sharedArrayBuffer&&report.worker.isolated&&report.worker.sharedMemory&&report.worker.previous===41&&Atomics.load(array,0)===42;
+    if(!report.pass)throw Error('共有メモリの往復確認に失敗');
+  }catch(e){report.error=String(e.message||e);}
+  $('status').textContent=report.pass?'互換性あり（共有メモリの確認のみ）':'互換性未確認・失敗';
+  $('result').textContent=JSON.stringify(report,null,2);$('run').disabled=false;$('copy').disabled=false;
+  const url=new URL(location.href);url.searchParams.delete(flag);history.replaceState(null,'',url.href);
+}
+$('run').onclick=run;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(report,null,2));$('status').textContent='結果をコピーしました';}catch(e){$('status').textContent='結果を選択してコピーしてください';}};
+if(new URL(location.href).searchParams.has(flag))run();
+</script></html>

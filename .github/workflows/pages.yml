@@ -47,6 +47,10 @@ jobs:
           node --test preview/research/shogi/arena/worker.test.cjs
           node preview/research/shogi/arena/build.cjs public/test/shogi-arena.html
           node preview/research/shogi/mobile/build.cjs public/test/shogi-match.html --match
+      - name: Publish isolated browser compatibility diagnostic (no engine)
+        run: |
+          mkdir -p public/test/teacher-probe
+          cp preview/research/wasm/isolation/{index.html,sw.js,shared-worker.js} public/test/teacher-probe/
       - name: Publish the annotated AI match on the preview path
         run: |
           if test -f preview/research/results/compared-ai-match.json.gz; then

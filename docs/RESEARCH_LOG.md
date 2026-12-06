@@ -215,5 +215,9 @@ Fairy-Stockfish 側の応答時間はUSI往復を含む。応答時間は同じ�
 
 V8隔離実行環境で原ルール・モデル・探索モジュールと新Workerを読み込み、自作5構成の初回CPU着手を検証した。全5構成で合法着手後に人間の手番へ戻った。教師AIは公開構成で選択を拒否することと、ローカル構成で模擬応答の合法手を反映することを確認。実教師バイナリ・ブラウザDOM・iPhone・公開ワークフローはこの時点で未検証。ネイティブNodeのWorkerテストをPagesのビルドに追加した。試験結果：1m: 8b4b (depth 2)、10k: 7i6h (depth 2)、100k: 8b4b (depth 2)、tactical: 8b4b (depth 2)、safety: 8b5b (depth 2)。時間制限があるため着手の再現性は保証しない。
 
+## 教師AIのiPhone利用に向けたブラウザ分離研究
+
+前回の自作5構成の[公開Actions](https://github.com/Tokky0117/gen-oh/actions/runs/47603980396)は成功。既存ゲームと分離した診断ページを追加し、外部AI配布なしでService Worker経由の共有WebAssemblyメモリの可否を確認する構成とした。WASMの直接ヘッダー・Service Worker・ヘッダーなしの比較、実教師HTTPブリッジのChromium/WebKit試験を追加。追加JSの構文確認のみ実施、ブラウザ試験と公開結果は未確認。公式WASMはネイティブ教師と同一バイナリではなく、比較・同等性確認が必要。詳細は [WASM研究手順](../research/wasm/README.md)。
+
 ## 以前の研究
 過去チャットでPythonによる試作・調整が報告されたが、元データ・結果を現行GitHubで確認できていない。再現可能な資料が確認できるまでは実績値に加えない。

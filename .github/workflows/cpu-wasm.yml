@@ -2,14 +2,14 @@ name: CPU WASM browser research
 on:
   push:
     branches: [develop]
-    paths: ['research/wasm/**', '.github/workflows/cpu-wasm.yml']
+    paths: ['research/wasm/**', 'research/shogi/arena/**', '.github/workflows/cpu-wasm.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   browser-probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,9 +26,18 @@ jobs:
           npx playwright install --with-deps chromium webkit
       - name: Probe browser modes and special positions
         run: node research/wasm/probe.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/fixtures.json /tmp/wasm-report.json
+      - name: Verify the existing native teacher in both browsers
+        if: always()
+        run: |
+          curl -fL --retry 2 -o /tmp/fairy-stockfish https://github.com/fairy-stockfish/Fairy-Stockfish/releases/download/fairy_sf_14/fairy-stockfish-largeboard_x86-64
+          echo "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99  /tmp/fairy-stockfish" | sha256sum -c -
+          chmod +x /tmp/fairy-stockfish
+          node research/wasm/arena-test.cjs /tmp/fairy-stockfish /tmp/arena-report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: wasm-research-report
-          path: /tmp/wasm-report.json
+          path: |
+            /tmp/wasm-report.json
+            /tmp/arena-report.json
           if-no-files-found: warn
