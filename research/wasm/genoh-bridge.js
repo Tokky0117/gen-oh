@@ -5,7 +5,7 @@ function prepareGame(){
   if(new URL(location.href).searchParams.has('repair'))window.history.replaceState(null,'',location.pathname);
   reset();return;
  }
- const main=document.querySelector('main');main.hidden=true;
+ const main=document.querySelector('main');main.hidden=true;main.inert=true;
  const panel=$('isolationProblem');panel.hidden=false;
  const controller=navigator.serviceWorker?.controller?.scriptURL||'なし';
  $('isolationDetails').textContent='分離: '+String(globalThis.crossOriginIsolated)+' / 共有メモリ: '+typeof SharedArrayBuffer+' / SW: '+controller+' / ホーム画面: '+String(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);

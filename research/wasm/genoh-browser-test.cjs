@@ -19,7 +19,7 @@ async function run(browserType,origin,name){
   try{
    const direct=await directContext.newPage();
    await direct.goto(origin+prefix+'arena.html',{waitUntil:'domcontentloaded'});
-   await direct.waitForFunction(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function'&&document.querySelectorAll('#board button').length===81,{},{timeout:30000});
+   await direct.waitForFunction(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function'&&document.querySelectorAll('#board button').length===81&&!document.querySelector('main').hidden&&acts.length>0,{},{timeout:30000});
    assert(await direct.locator('#isolationProblem').isHidden());
    assert(await direct.evaluate(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/teacher-arena/sw.js')));
   }finally{await directContext.close();}
@@ -29,7 +29,7 @@ async function run(browserType,origin,name){
    const blocked=await blockedContext.newPage();
    await blocked.goto(origin+prefix+'arena.html?repair=1');
    await blocked.locator('#isolationProblem').waitFor({state:'visible'});
-   assert(await blocked.locator('main').isHidden());assert.equal(await blocked.locator('#board button').count(),0);
+   assert(await blocked.locator('main').isHidden());assert(await blocked.evaluate(()=>acts.length===0&&records.length===0&&!busy));
   }finally{await blockedContext.close();}
   const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
   function observe(p,dialogs,phase){
