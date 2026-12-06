@@ -271,3 +271,6 @@ WASM試験コードのMultiPV設定完了を検出する正規表現などに余
 [CI 47608058374](https://github.com/Tokky0117/gen-oh/actions/runs/47608058374)は従来のWASM・教師25局面比較・静的比較版まで成功。専用版のオフライン試験でChromium `browserContext.setOffline: Target page, context or browser has been closed`、WebKit `Please use browser.newContext()`。[結果](../research/results/fairy-primary-second-run.json)。`browser.newPage()` のページ所有contextを閉じたことが直接のテスト障害。明示的なcontextを生成し、ページ閉鎖後も維持するよう修正。オンライン深さ4/8/12の結果を別行で記録する。
 
 専用版の生成時のみ、旧試作の未使用自作探索・評価関数を除外。元のゲーム本体・自作AI資産は不変。生成に使うルール・SFEN・UI・専用Worker・接続コード・SW・ビルド手順・出典を独立したソース候補にまとめ、一時領域で生成HTMLをSHA-256照合する処理を追加。法的な対応ソースの完全性やGPL適用範囲は確定せず、候補を配布しない。構文、抽出済みルールの初期合法手30件、生成HTMLのスクリプト構文を確認。CI再試験は未確認。公開配布・main変更なし。
+
+## D18/D19と専用版試験成功（2026-12-06）
+[CI 47608352104](https://github.com/Tokky0117/gen-oh/actions/runs/47608352104) 全ステップ成功。両ブラウザの深さ4/8/12、初手7g7f +92cp、9資産キャッシュ、配信元停止後再起動と着手を確認。Chromiumはオフラインエミュレーション併用、WebKitは配信元停止のみ（遮断7件）。iPhone実機未検証。D18で幻王開発環境へ統合、D19でPrivateとCloudflare本人限定運用に変更。GitHub API visibility=privateを確認。旧公開案を停止、developのPages workflowをデプロイしない手動確認のみに変更。Cloudflare設定未実施。mainは変更なし。
