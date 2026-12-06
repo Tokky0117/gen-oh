@@ -43,7 +43,13 @@ async function run(browserType,origin,name){
    const response=await page.request.get(origin+prefix+name);assert(response.ok(),name);
    assert.equal(require('node:crypto').createHash('sha256').update(await response.body()).digest('hex'),hash,name);
   }
-  const sums=await page.request.get(origin+prefix+'SHA256SUMS.txt');assert(sums.ok());assert((await sums.text()).includes('stockfish.wasm'));
+  const sums=await page.request.get(origin+prefix+'SHA256SUMS.txt');assert(sums.ok());
+  const entries=(await sums.text()).trim().split('\n').map(line=>line.split('  '));
+  assert(entries.some(([,name])=>name==='stockfish.wasm'));
+  for(const [hash,name] of entries){
+   const response=await page.request.get(origin+prefix+name);assert(response.ok(),name);
+   assert.equal(require('node:crypto').createHash('sha256').update(await response.body()).digest('hex'),hash,name);
+  }
   const cached=await page.evaluate(async()=>{const key=(await caches.keys()).find(k=>k.startsWith('gen-oh-fairy-primary-'));return key?(await (await caches.open(key)).keys()).map(r=>new URL(r.url).pathname.split('/').pop()):[];});
   for(const asset of ['index.html','arena.html','stockfish.js','stockfish.wasm','stockfish.worker.js','teacher-client.js'])assert(cached.includes(asset),'Missing cached asset: '+asset);
   await page.close();assert.equal(context.pages().length,0);
@@ -64,7 +70,7 @@ async function run(browserType,origin,name){
    offlineGenoh=await move(offline);assert.equal(offlineGenoh.mode,'genoh');assert(offlineGenoh.magicEvaluated>0);
    networkRequests=blockedRequests;
   }finally{blockNetwork=false;if(name==='chromium')await context.setOffline(false);}
-  return {originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
+  return {engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
  }finally{blockNetwork=false;await browser.close();}
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,report={};

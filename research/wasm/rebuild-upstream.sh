@@ -4,6 +4,7 @@
 set -euo pipefail
 archive=$(realpath "${1:?source archive required}")
 out=$(realpath -m "${2:?output directory required}")
+expected=$(realpath "${3:-$(dirname "$0")/../results/teacher-comparison-25.json}")
 commit=b2e693ef1e111233ce3fb40685921708b3276ed6
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -19,10 +20,11 @@ mkdir -p "$out"
 for name in stockfish.js stockfish.wasm stockfish.worker.js AUTHORS Copying.txt; do
   cp "$src/src/emscripten/public/$name" "$out/$name"
 done
+cp "$src/src/emscripten/public/package.json" "$out/package.json"
 sha256sum "$archive" > "$out/source-sha256.txt"
-node - "$out" <<'NODE'
+node - "$out" "$expected" <<'NODE'
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const dir=process.argv[2],expected=require(process.cwd()+'/research/results/teacher-comparison-25.json').settings.packageFiles;
+const dir=process.argv[2],reference=JSON.parse(fs.readFileSync(process.argv[3],'utf8')),expected=reference.settings?.packageFiles||reference;
 const files=Object.fromEntries(Object.entries(expected).map(([name,e])=>{
  const bytes=fs.readFileSync(path.join(dir,name)),sha256=crypto.createHash('sha256').update(bytes).digest('hex');
  return [name,{sha256,bytes:bytes.length,expectedSha256:e.sha256,expectedBytes:e.bytes,identical:sha256===e.sha256&&bytes.length===e.bytes}];

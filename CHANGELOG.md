@@ -155,3 +155,8 @@
 - [再構築CI 47617103419](https://github.com/Tokky0117/gen-oh/actions/runs/47617103419) 成功。固定tarからEmscripten 2.0.26でコンパイル、Chromium/WebKitのSW分離で各28/28局面、初期第1候補7g7f・92cp。worker/Copying/AUTHORSはnpm版と一致、JS/WASMは不一致（WASM 1,636,299 vs 1,636,293 bytes）。ビット同一性は未達、GPL対応ソースの完全性の判断とは区別。実測ハッシュは [結果JSON](research/results/fairy-source-rebuild-first.json) に保存。
 - [統合CI 47617103364](https://github.com/Tokky0117/gen-oh/actions/runs/47617103364) と47617014628はオフライン試験失敗。両ブラウザでnormal !== genoh。新規オフラインページだけconfirmのaccept処理がないためPlaywrightが既定で取り消すと推定。アプリ本体のバグとは未確定。両ページに同じdialog処理、confirmの記録・承認、切替後mode/records/MP/魔法UIの明示検査、失敗スタックを追加。再試験結果未確認。
 - D22のルール改訂記録は維持。main、旧AI、調整ツール、公開配信設定は変更しない。GPL付与の明示許諾は保留し、統合WASMは未配信。
+
+## 2026-12-06 統合オフライン合格・ソースビルド版配布候補
+- [CI 47619554241](https://github.com/Tokky0117/gen-oh/actions/runs/47619554241) 全工程成功。Chromium/WebKitで両モードのオンライン・配信元切断後のCPU応手、切替confirm、9キャッシュ資産、12ファイル再生成・ソース取得照合。幻王オンライン1034/2238ms、オフライン105評価。Chromiumはofflineエミュレーション併用、WebKitは配信元切断のみ。iPhone実機・完全対局未確認。
+- npmとビット不一致のため、配布候補は固定ソースから自らコンパイルしたWASMを優先して検証する方式を追加（正式採用・公開未実施）。従来npm候補も維持。ソース由来・ビルド条件・実物ハッシュを記録し、ソース候補アーカイブに独立再コンパイルスクリプト、比較基準、結果を同梱。実際の配信ファイル全件のHTTP取得・SHA-256照合を追加。新CI未確認。反復コンパイルのビット同一性は未検証。
+- 旧AI開発停止、main変更なし、Cloudflareなし、公開ゲート・独自コードGPL付与の明示承認待ちを維持。実配布は行わない。

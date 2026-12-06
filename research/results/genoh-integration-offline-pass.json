@@ -1,0 +1,32 @@
+{
+  "run": 47619554241,
+  "develop": "e7255e9cb0c9899352624779edfc5c0012a038e1",
+  "chromium": {
+    "pass": true,
+    "originUnavailable": true,
+    "browserOfflineEmulation": true,
+    "offlineMagicCalls": 105,
+    "blockedNetworkRequests": 4,
+    "cachedAssets": 9,
+    "normalCalls": 1,
+    "magicActions": 19,
+    "magicCalls": 105,
+    "genohMs": 1034,
+    "sourceArchivesVerified": true,
+    "verifiedRebuiltFiles": 12
+  },
+  "webkit": {
+    "pass": true,
+    "originUnavailable": true,
+    "browserOfflineEmulation": false,
+    "offlineMagicCalls": 105,
+    "blockedNetworkRequests": 2,
+    "cachedAssets": 9,
+    "normalCalls": 1,
+    "magicActions": 19,
+    "magicCalls": 105,
+    "genohMs": 2238,
+    "sourceArchivesVerified": true,
+    "verifiedRebuiltFiles": 12
+  }
+}

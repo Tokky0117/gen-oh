@@ -2,7 +2,7 @@ name: Fairy-Stockfish source rebuild
 on:
   push:
     branches: [develop]
-    paths: ['research/wasm/rebuild-upstream.sh', '.github/workflows/fairy-source-rebuild.yml']
+    paths: ['research/wasm/rebuild-upstream.sh', 'research/wasm/genoh-*.cjs', '.github/workflows/fairy-source-rebuild.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,12 +25,18 @@ jobs:
       - name: Install browser harness
         run: |
           cd research/wasm
-          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.56.1
+          npm install --ignore-scripts --no-audit --no-fund --no-save fairy-stockfish-nnue.wasm@1.1.12 playwright@1.56.1
           npx playwright install --with-deps chromium webkit
       - name: Evaluate fixed positions using the rebuilt engine
         run: |
           node research/fixtures.cjs /tmp/fixtures.json
           node research/wasm/probe.cjs /tmp/rebuilt-fairy /tmp/fixtures.json /tmp/rebuilt-fairy-probe.json
+      - name: Test integrated app using the source-built engine (no deployment)
+        run: |
+          node research/wasm/genoh-stage.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/teacher-source.tar.gz /tmp/rebuilt-fairy > /tmp/genoh-rebuilt-stage.json
+          stage_root=$(node -p "require('/tmp/genoh-rebuilt-stage.json').root")
+          node -e "require('node:assert/strict').equal(require('/tmp/genoh-rebuilt-stage.json').engineOrigin,'source-rebuilt')"
+          node research/wasm/genoh-browser-test.cjs "$stage_root/manifest.json" /tmp/genoh-rebuilt-integration.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -39,4 +45,5 @@ jobs:
             /tmp/rebuilt-fairy/rebuild-report.json
             /tmp/rebuilt-fairy/source-sha256.txt
             /tmp/rebuilt-fairy-probe.json
+            /tmp/genoh-rebuilt-integration.json
           if-no-files-found: warn
