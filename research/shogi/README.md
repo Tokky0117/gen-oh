@@ -1,0 +1,20 @@
+# 通常将棋の対戦ベンチマーク
+
+幻王の合法手生成を魔法・MPなしで使い、学習済み評価器と全幅の反復深化・αβ探索を組み合わせる。探索の末端では取り合いと王手への応手を追加で読む。時間切れでは完了済みの最深探索の手を返す。先後の入れ替え、千日手、連続王手の反則を対戦ランナーが処理する。持将棋・入玉宣言は対象外。256手で未決着なら未決着として集計する。
+
+各対局手番で両エンジンの合法手集合を照合する。Fairy-Stockfish 14 の一手列挙に現れる打ち歩詰めを検出した場合、実際の着手候補を通常将棋の合法手に制限する。ほかの不一致があれば計測を中断する。
+
+```sh
+node research/shogi/benchmark.cjs \
+  --fairy "$work/fairy-stockfish" \
+  --model research/pretrain/models/100k.json \
+  --dataset "$work/positions-100000.jsonl" \
+  --training-report research/results/pretrain-100k.json \
+  --output "$work/shogi-100k.json"
+```
+
+局面データ、教師の取得、依存条件は [事前学習手順](../pretrain/README.md) を参照。標準条件は探索教師モデル、評価64局面、12開始局面を先後交代して24局、1手あたり双方50ms、参照は Fairy-Stockfish 14 LB classical の深さ8。固定seedで通常将棋の局面を生成し、学習用データと同じ局面および先後反転局面を照合・除外する。
+
+評価精度は両者とも数値を取得できるペアのMAE・RMSEを報告する。詰み・探索未完了などで比較対象外となった件数も残す。処理速度はウォームアップ後の中央値・95パーセンタイル。Fairy-Stockfish 側は常駐プロセスへのUSI往復を含む。勝率と得点率は未決着がない場合に算出し、未決着がある場合は得点率の取りうる範囲を示す。信頼区間は先後一組の得点率を一つの観測として計算する。開始局面は固定seedの擬似対局に基づくため、結果はこの条件での比較値。
+
+100万局面は [GitHub Actions](https://github.com/Tokky0117/gen-oh/actions/workflows/shogi-benchmark.yml) が学習データを再生成し、検証済みモデルで測定する。集計は `research/results/shogi-1m.json` に保存し、局面別の評価と全棋譜は実行結果に添付する。

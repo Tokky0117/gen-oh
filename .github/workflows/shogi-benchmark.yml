@@ -1,0 +1,101 @@
+name: GEN-OH standard shogi benchmark
+on:
+  push:
+    branches: [develop]
+    paths: ['.github/workflows/shogi-benchmark.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gen-oh-shogi-benchmark
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare the pinned teacher and matching training dataset
+        run: |
+          work="$RUNNER_TEMP/shogi"
+          mkdir -p "$work" report
+          curl -fL --retry 2 -o "$work/fairy-stockfish" https://github.com/fairy-stockfish/Fairy-Stockfish/releases/download/fairy_sf_14/fairy-stockfish-largeboard_x86-64
+          echo "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99  $work/fairy-stockfish" | sha256sum -c -
+          chmod +x "$work/fairy-stockfish"
+          node research/pretrain/positions.cjs 1000000 "$work/positions.jsonl" "$(nproc)"
+          head -100000 "$work/positions.jsonl" > "$work/prefix.jsonl"
+          (cd "$work" && sha256sum -c "$GITHUB_WORKSPACE/research/pretrain/positions-100k.sha256")
+      - name: Wait for the verified million-position model
+        run: |
+          work="$RUNNER_TEMP/shogi"
+          for attempt in $(seq 1 180); do
+            git fetch --no-tags origin refs/heads/develop
+            if git cat-file -e FETCH_HEAD:research/results/pretrain-1m.json; then
+              git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- index.html research/pretrain/positions.cjs research/pretrain/train.py research/shogi
+              git show FETCH_HEAD:research/pretrain/models/1m.json > "$work/model.json"
+              git show FETCH_HEAD:research/results/pretrain-1m.json > "$work/training.json"
+              exit 0
+            fi
+            sleep 60
+          done
+          echo "The training workflow has not published the verified model."
+          exit 1
+      - name: Measure accuracy, latency and paired match results
+        run: |
+          work="$RUNNER_TEMP/shogi"
+          node research/shogi/benchmark.cjs --fairy "$work/fairy-stockfish" \
+            --model "$work/model.json" --dataset "$work/positions.jsonl" \
+            --training-report "$work/training.json" --output report/shogi-1m.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gen-oh-shogi-1m
+          path: report/shogi-1m.json
+          if-no-files-found: error
+          retention-days: 14
+
+  save:
+    needs: compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen-oh-shogi-1m
+          path: report
+      - name: Record the benchmark summary
+        run: |
+          git diff --quiet "$GITHUB_SHA" HEAD -- index.html research/shogi .github/workflows/shogi-benchmark.yml
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(Path("report/shogi-1m.json").read_text())
+          assert report["model"]["dataset_positions"] == 1_000_000
+          report["evaluation"].pop("positions")
+          report["match"].pop("games")
+          server = os.environ['GITHUB_SERVER_URL']
+          repo = os.environ['GITHUB_REPOSITORY']
+          run = os.environ['GITHUB_RUN_ID']
+          report["workflow_run"] = f"{server}/{repo}/actions/runs/{run}"
+          Path("research/results/shogi-1m.json").write_text(json.dumps(report, indent=2) + "\n")
+          PY
+          git add research/results/shogi-1m.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record GEN-OH standard shogi million-position benchmark'
+          git push origin HEAD:develop
