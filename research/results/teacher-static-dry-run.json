@@ -1,0 +1,29 @@
+{
+  "workflow": "https://github.com/Tokky0117/gen-oh/actions/runs/47606230190",
+  "job": 145945322820,
+  "conclusion": "success",
+  "source": "CI job logs",
+  "tests": {
+    "chromium": {
+      "pass": true,
+      "teacherMove": "7g7f",
+      "teacherScore": 92,
+      "customMove": "2h5h",
+      "isolatedScope": true,
+      "notices": true,
+      "license": true
+    },
+    "webkit": {
+      "pass": true,
+      "teacherMove": "7g7f",
+      "teacherScore": 92,
+      "customMove": "2h5h",
+      "isolatedScope": true,
+      "notices": true,
+      "license": true
+    }
+  },
+  "packageVerified": true,
+  "publicReleaseApproved": false,
+  "actualIPhoneWasmVerified": false
+}

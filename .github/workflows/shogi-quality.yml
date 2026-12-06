@@ -1,0 +1,40 @@
+name: Shogi custom AI quality
+on:
+  push:
+    branches: [develop]
+    paths: ['research/shogi/king-safety-quality.cjs', 'research/shogi/king-safety.cjs', 'research/shogi/king-safety.test.cjs', '.github/workflows/shogi-quality.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check experimental evaluator
+        run: node --test research/shogi/king-safety.test.cjs
+      - name: Obtain exact native teacher
+        run: |
+          curl -fL --retry 2 -o /tmp/fairy-stockfish https://github.com/fairy-stockfish/Fairy-Stockfish/releases/download/fairy_sf_14/fairy-stockfish-largeboard_x86-64
+          echo "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99  /tmp/fairy-stockfish" | sha256sum -c -
+          chmod +x /tmp/fairy-stockfish
+      - name: Re-score independent fixed positions
+        run: |
+          core=$(node -e "console.log(require('node:fs').readFileSync('/proc/self/status','utf8').match(/^Cpus_allowed_list:\\s*(\\d+)/m)[1])")
+          taskset -c "$core" node research/shogi/king-safety-quality.cjs /tmp/fairy-stockfish research/pretrain/models/1m.json /tmp/quality.json ${{ matrix.sample }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-sample-${{ matrix.sample }}
+          path: /tmp/quality.json
+          if-no-files-found: warn

@@ -31,3 +31,5 @@ GPLv3: 公開WASMの対応ソース・ビルド手順・ライセンス表示等
 追記: [実対戦試験CI](https://github.com/Tokky0117/gen-oh/actions/runs/47605373496)成功。教師間の固定25局面比較は `compare-teachers.cjs NATIVE PACKAGE_DIR OUTPUT` で実行。実行結果待ち。[公開条件案](PUBLISH_PLAN.md)は未承認。
 
 固定25局面比較成功（[結果](../results/teacher-comparison-25.json)）。静的公開候補のドライランは `stage-release.cjs PACKAGE_DIR SOURCE_ARCHIVE` でOS一時ディレクトリに生成し、`stage-release-test.cjs MANIFEST OUTPUT` でChromium/WebKit試験・削除する。配布不可の研究用生成物。新規CI結果待ち。
+
+追記: [静的ドライランCI](https://github.com/Tokky0117/gen-oh/actions/runs/47606230190)成功。[結果JSON](../results/teacher-static-dry-run.json)。無料ブラウザ実行方式で研究継続、外部AIの公開・独自部分のライセンス変更は未承認。
