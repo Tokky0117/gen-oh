@@ -35,7 +35,7 @@ function evaluationText(e){if(!e)return '評価未取得';return e.type==='cp'?(
 function showDecision(d){
  if(!d)return 'まだCPUは行動していません。';
  return [d.engine+' / '+d.strength+' / '+d.ms+' ms',d.search?'探索深さ '+d.search.depth+' / '+d.search.nodes+' nodes / Skill '+d.search.skill+' / Hash '+d.search.hashMiB+' MB':'評価呼び出し '+d.nodes+' 回',
-  ...d.alternatives.map((x,i)=>(i===0?'着手: ':'参考候補 '+(i+1)+': ')+x.label+'　'+(x.kind==='normal'?evaluationText(x.evaluation)+' / 深さ '+x.depth+' / '+x.pv.join(' '):'変身期待値（CPU視点） '+Math.round(x.value)+'\n'+x.branches.map(b=>'  '+b.piece+' '+(100*b.probability).toFixed(1)+'%: '+evaluationText(b.evaluation)+' / '+b.pv.join(' ')).join('\n'))+(d.mode==='genoh'?' / MP込み '+Math.round(x.value):''))].join('\n');
+  ...d.alternatives.map((x,i)=>(i===0?'着手: ':'参考候補 '+(i+1)+': ')+x.label+'　'+(x.kind==='normal'?evaluationText(x.evaluation)+' / 深さ '+x.depth+' / '+x.pv.join(' '):'変身期待値（CPU視点） '+Math.round(x.value)+'\n'+x.branches.map(b=>'  '+b.piece+' '+(100*b.probability).toFixed(1)+'%: '+evaluationText(b.evaluation)+' / '+b.pv.join(' ')).join('\n'))+(d.mode!=='normal'?' / MP込み '+Math.round(x.value):''))].join('\n');
 }
 function updateStrengthHint(){
  const p=GenOhFairy.profiles[rules.depth];
@@ -47,17 +47,25 @@ function changeStrength(){
  strengths[mode]=depth;rules=modeRules();render();
 }
 function modeRules(){
- const depth=Number($('depth').value);
- return mode==='normal'?{...genohRules,max:0,recovery:0,initial:0,cost:1,mpValue:0,depth}:{...genohRules,depth};
+ const depth=strengths[mode];
+ return mode==='normal'?{...E.DEFAULT,max:0,recovery:0,initial:0,cost:1,mpValue:0,depth}:{...genohRules[mode],depth};
+}
+function syncSettings(){
+ if(mode==='normal')return;
+ for(const k of ['max','recovery','initial','cost','mpValue'])$(k).value=String(genohRules[mode][k]);
+ $('settingMsg').textContent='';
 }
 function changeMode(){
  const next=$('mode').value;
+ if(!(next in strengths))return;
  if(records.length&&!confirm('対戦形式を変更して新規対局しますか？')){$('mode').value=mode;return;}
- mode=next;$('depth').value=String(strengths[mode]);rules=modeRules();reset();
+ mode=next;$('depth').value=String(strengths[mode]);rules=modeRules();syncSettings();reset();
 }
 function applySettings(){
- const n=Object.fromEntries(Object.keys(genohRules).map(k=>[k,Number($(k).value)]));
- if(!GenOhFairy.profiles[n.depth]||Object.keys(n).some(k=>$(k).value===''||!$(k).checkValidity())||n.initial>n.max||n.recovery>n.max||n.cost>n.max||!Object.values(n).every(Number.isInteger)){$('settingMsg').textContent='MP設定を確認してください。';return;}
+ if(mode==='normal')return;
+ const keys=['max','recovery','initial','mpValue'];
+ const n={...Object.fromEntries(keys.map(k=>[k,Number($(k).value)])),cost:40,depth:Number($('depth').value)};
+ if(!GenOhFairy.profiles[n.depth]||keys.some(k=>$(k).value===''||!$(k).checkValidity())||n.initial>n.max||n.recovery>n.max||n.cost>n.max||!Object.values(n).every(Number.isInteger)){$('settingMsg').textContent='MP設定を確認してください。';return;}
  if(records.length&&!confirm('設定を反映し、新規対局しますか？'))return;
- genohRules=n;strengths[mode]=n.depth;rules=modeRules();reset();$('settings').open=false;$('settingMsg').textContent='反映済み';
+ genohRules[mode]=n;strengths[mode]=n.depth;rules=modeRules();reset();$('settings').open=false;$('settingMsg').textContent='反映済み';
 }

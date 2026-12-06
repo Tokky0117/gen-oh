@@ -101,6 +101,12 @@ async function run(browserType,origin,name){
    await p.waitForFunction(()=>records.length===0&&history.length===1&&decision===null&&!busy&&s.turn===1);
    return {additionalCpuTurns:3,undo:true,restart:true};
   }
+  assert(await page.evaluate(()=>mode==='genoh'&&rules.max===100&&rules.recovery===3&&rules.initial===0&&rules.cost===40&&rules.mpValue===4&&s.mp[0]===3));
+  await page.selectOption('#mode','genoh_magic');
+  assert(await page.evaluate(()=>mode==='genoh_magic'&&rules.max===100&&rules.recovery===10&&s.mp[0]===10));
+  await page.locator('#settings summary').click();await page.fill('#max','120');await page.fill('#recovery','12');await page.click('#apply');
+  await page.selectOption('#mode','genoh');assert(await page.evaluate(()=>rules.max===100&&rules.recovery===3));
+  await page.selectOption('#mode','genoh_magic');assert(await page.evaluate(()=>rules.max===120&&rules.recovery===12));
   await page.selectOption('#mode','normal');
   assert(await page.evaluate(()=>rules.max===0&&s.mp.every(n=>n===0)&&document.querySelector('#magic').hidden));
   assert.equal(await page.locator('#depth').inputValue(),'12');
@@ -115,7 +121,7 @@ async function run(browserType,origin,name){
   await page.waitForFunction(()=>mode==='genoh'&&records.length===0&&rules.max>0&&!document.querySelector('#magic').hidden);
   assert(onlineDialogs.some(d=>d.type==='confirm'&&d.message.includes('対戦形式')),'Online mode confirmation missing');
   await page.locator('#settings summary').click();
-  await page.fill('#cost','1');await page.selectOption('#depth','4');await page.click('#apply');
+  await page.fill('#initial','40');await page.selectOption('#depth','4');await page.click('#apply');
   const genoh=await move(page);assert.equal(genoh.mode,'genoh');assert(genoh.magicEvaluated>0&&genoh.nodes>1);
   for(const row of genoh.allCandidates.filter(x=>x.kind==='magic'))assert(Math.abs(row.branches.reduce((n,x)=>n+x.probability,0)-1)<1e-9);
   const genohRegression=await exerciseTurns(page,'genoh');
@@ -149,7 +155,7 @@ async function run(browserType,origin,name){
    await offline.selectOption('#mode','genoh');
    await offline.waitForFunction(()=>mode==='genoh'&&records.length===0&&rules.max>0&&!document.querySelector('#magic').hidden);
    assert(offlineDialogs.some(d=>d.type==='confirm'&&d.message.includes('対戦形式')),'Offline mode confirmation missing');
-   await offline.locator('#settings summary').click();await offline.fill('#cost','1');await offline.selectOption('#depth','4');await offline.click('#apply');
+   await offline.locator('#settings summary').click();await offline.fill('#initial','40');await offline.selectOption('#depth','4');await offline.click('#apply');
    offlineGenoh=await move(offline);assert.equal(offlineGenoh.mode,'genoh');assert(offlineGenoh.magicEvaluated>0);
    networkRequests=blockedRequests;
   }finally{blockNetwork=false;if(name==='chromium')await context.setOffline(false);}
