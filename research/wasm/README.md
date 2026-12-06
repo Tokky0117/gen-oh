@@ -23,3 +23,7 @@ GPLv3: 公開WASMの対応ソース・ビルド手順・ライセンス表示等
 参考: [MDN COOP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy)、[MDN COEP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy)、[Service Workerによる分離方式の先行例](https://github.com/gzuidhof/coi-serviceworker)、[GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html)。外部AIの公開配布は対応ソース・ライセンス表示・結合形態の確認とユーザー承認を経る。今回は外部AI配布・本番変更なし。
 
 追記: 2026-12-06、ユーザーのiPhone実機で共有メモリ診断が成功（[JSON](../results/iphone-teacher-probe.json)）。[研究CI](https://github.com/Tokky0117/gen-oh/actions/runs/47604696224)のネイティブ教師ブラウザ試験は成功、WASM探索試験はタイムアウト。応答検出を修正し、失敗段階と直近の出力を記録する構成に変更。修正後のCI結果は未確認。
+
+## WASM対戦研究（公開しない）
+
+修正後の[CI](https://github.com/Tokky0117/gen-oh/actions/runs/47605124373)成功。WASMの同等性・iPhone実機は未確認。研究用サーバーは127.0.0.1に限定し、直接COOP/COEPを付与する。既存の対戦画面にWASM教師モードを追加し、公開ビルドでは選択不可のまま。実行: `node research/wasm/arena-server.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm`。ブラウザで http://127.0.0.1:18766/ 。自動試験: `node research/wasm/arena-wasm-test.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/wasm-arena-report.json`。この新規対戦試験はCI結果待ち。

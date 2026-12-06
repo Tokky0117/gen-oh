@@ -9,7 +9,7 @@ const safetyModule={exports:{}};loadSafety(safetyModule);
 const {searchTactical}=tacticalModule.exports,{withKingSafety}=safetyModule.exports;
 const {advance,evaluator,initial,legal,recordPosition,search,usi,label,MATE}=e;
 const allowedBudgets=[500,1500,3000,5000];
-let match,history,moves,end,config,running=false;
+let match,history,moves,end,config,running=false,teacherReply=null,requestId=0;
 const score=v=>Math.abs(v)>MATE-1000?{type:'mate',winner:v>0?'sente':'gote',plies:MATE-Math.abs(v)}:{type:'cp',value:Math.round(v)};
 function annotate(state,pv){
   let cursor=state;const labels=[],verified=[];
@@ -44,15 +44,24 @@ async function decide(){
   const start=performance.now();
   let action,evaluation,depth,candidates=[],analysisLabel,actual;
   if(config.model==='teacher'){
-    const response=await fetch(config.teacherUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({moves})});
-    const result=await response.json();
-    assert(response.ok,result.error||'教師AIに接続できません');
+    let result;
+    if(teacherMode==='wasm'){
+      const id=++requestId;
+      result=await new Promise((resolve,reject)=>{
+        teacherReply={id,resolve,reject};
+        self.postMessage({type:'teacher-request',id,sfen:sfen(state),turn:state.turn,legalMoves:actions.map(usi)});
+      });
+    }else{
+      const response=await fetch(config.teacherUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({moves})});
+      result=await response.json();
+      assert(response.ok,result.error||'教師AIに接続できません');
+    }
     assert(result.candidates?.length,'教師AIの候補がありません');
     candidates=result.candidates.map(c=>({...c,...annotate(state,c.pv)}));
     actual=candidates[0];
     action=actions.find(a=>usi(a)===actual.move);
     assert(action,'教師AIの着手が合法ではありません');
-    evaluation=actual.evaluation;depth=result.depth;analysisLabel='教師AIの実戦候補（深さ8上限）';
+    evaluation=actual.evaluation;depth=result.depth;analysisLabel=teacherMode==='wasm'?'WASM教師AI候補（b2e693ef・深さ8上限）':'教師AIの実戦候補（深さ8上限）';
   }else{
     const ev=config.evaluate;
     const options={maxDepth:12,quietDepth:1,timeMs:config.budget};
@@ -74,6 +83,10 @@ async function decide(){
   send('cpu',{decision:{...chosen,evaluation,depth,candidates,analysisLabel,elapsedMs:Math.round(performance.now()-start)}});
 }
 self.onmessage=async({data})=>{
+  if(data.type==='teacher-response'){
+    if(teacherReply?.id===data.id){const p=teacherReply;teacherReply=null;if(data.error)p.reject(Error(data.error));else p.resolve(data.result);}
+    return;
+  }
   if(running)return;
   running=true;
   try{
@@ -81,7 +94,7 @@ self.onmessage=async({data})=>{
       assert([1,-1].includes(data.human),'Invalid side');
       assert(allowedBudgets.includes(data.budget),'Invalid budget');
       assert(data.model==='teacher'||Object.hasOwn(modelRegistry,data.model),'Unknown CPU model');
-      assert(data.model!=='teacher'||(teacherEnabled&&typeof data.teacherUrl==='string'),'教師AIはローカル研究版のみ利用できます');
+      assert(data.model!=='teacher'||(teacherEnabled&&(teacherMode==='wasm'||typeof data.teacherUrl==='string')),'教師AIはローカル研究版のみ利用できます');
       config={model:data.model,human:data.human,budget:data.budget,teacherUrl:data.teacherUrl};
       if(data.model!=='teacher'){
         const spec=modelRegistry[data.model];

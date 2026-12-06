@@ -33,6 +33,11 @@ jobs:
           echo "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99  /tmp/fairy-stockfish" | sha256sum -c -
           chmod +x /tmp/fairy-stockfish
           node research/wasm/arena-test.cjs /tmp/fairy-stockfish /tmp/arena-report.json
+      - name: Verify actual WASM arena in both browsers
+        if: always()
+        run: |
+          node --test research/wasm/teacher-client.test.cjs
+          node research/wasm/arena-wasm-test.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/wasm-arena-report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -40,4 +45,5 @@ jobs:
           path: |
             /tmp/wasm-report.json
             /tmp/arena-report.json
+            /tmp/wasm-arena-report.json
           if-no-files-found: warn

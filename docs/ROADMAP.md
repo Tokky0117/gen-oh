@@ -9,9 +9,9 @@
 | 対局のiPhone実機検証 | 未完了 |
 | 外部AIネイティブ28局面 | 検証成功 |
 | 尺度比較192局面 | 検証成功、係数未採用 |
-| 公式WASMブラウザ研究 | 旧静的評価試験は分離ありで成功。探索追加CIはタイムアウト、応答検出修正後の検証待ち |
+| 公式WASMブラウザ研究 | Chromium/WebKitで直接・SW分離とも28/28、深さ8・合法MultiPV成功（47605124373）。WASM対戦画面の研究接続・CI追加 |
 | 開発ドキュメントの体系化 | 整備済み |
-| 公式WASMのGitHub Pages上の分離方法 | iPhone Safariの共有WebAssemblyメモリ・Worker往復に成功。WASM本体の探索は未検証 |
+| 公式WASMのGitHub Pages上の分離方法 | iPhone Safariの共有WebAssemblyメモリ・Worker往復に成功。iPhone上のWASM本体は未検証 |
 | 非共有メモリ・評価専用WASM | 実現性未検証 |
 | 王手時の評価・速度/容量/メモリ基準 | 未確定 |
 | 外部AI取り込み方式 | 未承認 |
