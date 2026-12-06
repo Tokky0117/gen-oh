@@ -41,6 +41,13 @@ jobs:
       - name: Compare native and WASM teachers on fixed positions
         if: always()
         run: node research/wasm/compare-teachers.cjs /tmp/fairy-stockfish research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/teacher-comparison.json
+      - name: Dry-run isolated static release (no deployment)
+        if: always()
+        run: |
+          curl -fL --retry 2 -o /tmp/teacher-source.tar.gz https://github.com/fairy-stockfish/fairy-stockfish.wasm/archive/b2e693ef1e111233ce3fb40685921708b3276ed6.tar.gz
+          node research/wasm/stage-release.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/teacher-source.tar.gz > /tmp/teacher-stage.json
+          stage_root=$(node -p "require('/tmp/teacher-stage.json').root")
+          node research/wasm/stage-release-test.cjs "$stage_root/manifest.json" /tmp/teacher-stage-report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -50,4 +57,5 @@ jobs:
             /tmp/arena-report.json
             /tmp/wasm-arena-report.json
             /tmp/teacher-comparison.json
+            /tmp/teacher-stage-report.json
           if-no-files-found: warn

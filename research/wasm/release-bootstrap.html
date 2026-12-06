@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幻王 教師AI対戦研究</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:1rem;color-scheme:light dark}button{font:inherit;min-height:44px}</style>
+<h1>通常将棋 AI対戦研究</h1>
+<p id="status" role="status">教師AIのブラウザ環境を準備しています。</p>
+<p><button id="retry" hidden>再試行</button> <a href="../shogi-arena.html">自作AIのみの対戦へ</a></p>
+<p><a href="./NOTICES.html">外部AI・ソースコード・ライセンス</a></p>
+<script>
+'use strict';
+const status=document.getElementById('status'),retry=document.getElementById('retry');
+function timeout(p){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Service Worker timeout')),12000);})]).finally(()=>clearTimeout(timer));}
+async function run(){
+ retry.hidden=true;
+ try{
+  if(!isSecureContext||!navigator.serviceWorker)throw Error('Service Workerを利用できません');
+  const scope=new URL('./',location.href),expected=new URL('sw.js',scope).href;
+  const reg=await timeout(navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}));
+  if(reg.scope!==scope.href)throw Error('Service Worker scope mismatch');
+  await timeout(new Promise(resolve=>{
+   const check=()=>{if(navigator.serviceWorker.controller?.scriptURL===expected){navigator.serviceWorker.removeEventListener('controllerchange',check);resolve();}};
+   navigator.serviceWorker.addEventListener('controllerchange',check);check();
+  }));
+  location.replace(new URL('arena.html',scope).href);
+ }catch(e){status.textContent='教師AIを準備できません: '+e.message;retry.hidden=false;}
+}
+retry.onclick=run;run();
+</script></html>
