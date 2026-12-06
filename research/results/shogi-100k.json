@@ -1,0 +1,109 @@
+{
+  "settings": {
+    "timeMs": 50,
+    "evalCount": 64,
+    "openings": 12,
+    "maxPlies": 256,
+    "referenceDepth": 8,
+    "maxDepth": 12,
+    "quietDepth": 1
+  },
+  "seed": 20261206,
+  "environment": {
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "node": "v24.22.3"
+  },
+  "teacher": {
+    "version": "Fairy-Stockfish 14 LB",
+    "nnue": false,
+    "threads": 1,
+    "hash_mib": 1,
+    "sha256": "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99"
+  },
+  "model": {
+    "label": "search",
+    "sha256": "8c712281dd8a8650bab8b2400bc893e9d13bfe31e535054993dc8d2e3fc22f44",
+    "dataset_positions": 100000,
+    "training_positions": 72583,
+    "dataset_sha256": "6d3165b28b210f512b48179fb73778a359f24d4eb797a00b8e66d67bcdda5ecb"
+  },
+  "holdout_overlap_excluded": 0,
+  "evaluation": {
+    "n": 64,
+    "reference_mates": 2,
+    "pawn_drop_mates_excluded": 0,
+    "fairy_static_missing": 2,
+    "search_pair_excluded": 0,
+    "versus_reference": {
+      "custom_static": {
+        "n": 60,
+        "mae_cp": 585.668,
+        "rmse_cp": 750.496
+      },
+      "fairy_static": {
+        "n": 60,
+        "mae_cp": 576.1,
+        "rmse_cp": 854.39
+      },
+      "custom_search": {
+        "n": 62,
+        "mae_cp": 578.002,
+        "rmse_cp": 706.581
+      },
+      "fairy_search": {
+        "n": 62,
+        "mae_cp": 117.5,
+        "rmse_cp": 195.779
+      }
+    },
+    "latency": {
+      "custom_static": {
+        "n": 62,
+        "median_ms": 0.009,
+        "p95_ms": 0.016
+      },
+      "fairy_static": {
+        "n": 62,
+        "median_ms": 0.238,
+        "p95_ms": 0.408
+      },
+      "custom_search": {
+        "n": 64,
+        "median_ms": 50.159,
+        "p95_ms": 50.618
+      },
+      "fairy_search": {
+        "n": 64,
+        "median_ms": 52.324,
+        "p95_ms": 56.181
+      }
+    }
+  },
+  "match": {
+    "n": 24,
+    "win": 0,
+    "draw": 0,
+    "loss": 24,
+    "unresolved": 0,
+    "complete_opening_pairs": 12,
+    "pawn_drop_mates_excluded": 1,
+    "win_rate": 0,
+    "score_rate": 0,
+    "score_rate_bounds": [
+      0,
+      0
+    ],
+    "paired_hoeffding_95": [
+      0,
+      0.392
+    ],
+    "custom_completed_depth_counts": {
+      "1": 191,
+      "2": 289,
+      "3": 7
+    }
+  },
+  "source_commit": "33fa38cf80e584dea87f627c2af5f22bb57f8125"
+}
