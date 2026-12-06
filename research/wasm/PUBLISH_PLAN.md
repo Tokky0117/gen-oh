@@ -50,3 +50,6 @@ D18統合試験版: genoh-stage.cjsで既存幻王UIの通常将棋/幻王選択
 - WASMをブラウザへ配布する場合は対応ソースを同等のアクセスで無料提供。直接JS APIでエンジンを利用するため、別ファイルだけを理由に独自コードのGPL除外を断定しない。
 - 安全側の提案: 統合版のルール/UI/SFEN/魔法MP戦略/接続/SW/ビルド手順をGPL-3.0の条件で配布する。旧自作AI検索・評価・モデル、独立ツール、他の履歴は配布パッケージに含めず、一律のライセンス変更はしない。共通部分の権利・適用範囲も確認する。ユーザーの許諾を得るまで新規ライセンス付与なし。
 - 候補アーカイブを同一配信ディレクトリに置く技術試験を追加。上流のバージョン・著作権・ライセンス・ハッシュ・固定ソース・ビルド手順、NNUE無効を明示。配信物の再構築は上流npmバイナリをコピーする方法であり、上流C++の再コンパイル検証ではない。配布に必要な権利・対応ソース完全性・新CIの確認が残る。
+
+## 2026-12-06 引き継ぎ再確認
+固定上流の [Copying.txt](https://github.com/fairy-stockfish/fairy-stockfish.wasm/blob/b2e693ef1e111233ce3fb40685921708b3276ed6/Copying.txt) §§1,5,6(d)、[Makefile](https://github.com/fairy-stockfish/fairy-stockfish.wasm/blob/b2e693ef1e111233ce3fb40685921708b3276ed6/src/emscripten/Makefile)、[CI](https://github.com/fairy-stockfish/fairy-stockfish.wasm/blob/b2e693ef1e111233ce3fb40685921708b3276ed6/.github/workflows/ci.yml) を直接取得。npm公開用ビルドは Emscripten 2.0.26、ARCH=wasm、embedded_nnue=no、既定wasm_simd=yes。EM_COMMIT/EM_UPSTREAMはgitメタデータに依存するため、tarからのコンパイルでは明示指定や取得手順の記載が必要。配布対象のバイナリとの同一性は未検証。統合版の配布候補ソース再生成と取得はCI 47612531613で成功。独自コードへのGPLv3適用許諾と対応ソース完全性の確認までは公開しない。

@@ -30,3 +30,9 @@
 3. 変身確率調整ツールと改訂ルールの仕様確定後に統合。MP・魔法期待値、長い対局・特殊局面・オフラインを検証。自作将棋エンジンは改良しない。
 
 作業前に AGENTS.md、README.md、docs/DECISIONS.md、docs/ROADMAP.md を読み直す。作業ごとにMDと実測記録を更新する。
+
+## 2026-12-06 15:12 JST 引き継ぎ・配布前検証
+- ユーザーは GPLv3 配布条件確認後の統合版公開を指示。main は別承認、自作将棋AI停止、Public / Pages無料 / Cloudflareなしを再確認。独自コードのGPL付与の明示許諾は従来の承認ゲートに従い未取得。
+- 開始時 develop `6869ad7803f6de317b345930987885a6d4c24ad9`、main `cda6025b8981d0752246ac40400d3706e8e6dbc7`。CI [47612531613](https://github.com/Tokky0117/gen-oh/actions/runs/47612531613) 全工程成功。Chromium/WebKitとも通常1回、幻王19魔法候補・105評価、1255ms/2680ms、再生成12ファイル照合・両ソースアーカイブ取得成功。公開CI [47612531577](https://github.com/Tokky0117/gen-oh/actions/runs/47612531577) は従来試作（WASM未配信）。
+- 統合版の配信元切断後、新規ページで通常・幻王それぞれのCPU応手を確認するテストを追加。Chromiumはブラウザofflineも併用、WebKitは配信元切断のみ。新試験はコミット時点で未実行。実機・完全対局も未確認。
+- 上流固定版の Copying.txt §§1,5,6(d)、README、Makefile、docker-compose、CI、package.json を確認。対応ソース同等アクセス・無償提供・著作権とライセンス維持が必要。直接JS連携のGPL適用範囲は別ファイルだけでは確定できず、配布対象のUI・ルール・戦略・接続・ビルドをGPLv3で許諾する安全側の方針を提案（未承認）。上流WASMの独立再コンパイル未検証。配布ゲート維持。
