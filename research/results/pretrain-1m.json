@@ -1,0 +1,111 @@
+{
+  "positions": 1000000,
+  "counts": {
+    "train": 800019,
+    "train_in_check": 35309,
+    "train_search_cp": 759801,
+    "train_paired": 725440,
+    "train_search_mate": 40218,
+    "validation": 199981,
+    "validation_in_check": 8502,
+    "validation_search_cp": 190059,
+    "validation_paired": 181789,
+    "validation_search_mate": 9922,
+    "reference_cp": 482,
+    "reference_mate": 18
+  },
+  "games": {
+    "train": 26885,
+    "validation": 6721
+  },
+  "teacher": {
+    "version": "Fairy-Stockfish 14 LB classical",
+    "sha256": "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99",
+    "hash_mb": 1,
+    "threads": 1,
+    "search_depth": 4,
+    "reference_depth": 6
+  },
+  "paired_validation": {
+    "teacher_search_vs_static": {
+      "n": 181789,
+      "mae_cp": 608.281,
+      "rmse_cp": 864.064,
+      "sign_agreement": 0.8435
+    },
+    "search_minus_static_mean_cp": -4.308,
+    "absolute_shift_p90_cp": 1446,
+    "fit_to_own_label": {
+      "static": {
+        "n": 181789,
+        "mae_cp": 360.015,
+        "rmse_cp": 525.964,
+        "sign_agreement": 0.9047
+      },
+      "search": {
+        "n": 181789,
+        "mae_cp": 579.407,
+        "rmse_cp": 775.967,
+        "sign_agreement": 0.8432
+      }
+    }
+  },
+  "comparison_against_depth_6": {
+    "teacher_labels": {
+      "static": {
+        "n": 469,
+        "mae_cp": 588.674,
+        "rmse_cp": 856.916,
+        "sign_agreement": 0.8657
+      },
+      "search": {
+        "n": 469,
+        "mae_cp": 207.156,
+        "rmse_cp": 322.966,
+        "sign_agreement": 0.9531
+      }
+    },
+    "models": {
+      "static": {
+        "n": 469,
+        "mae_cp": 642.712,
+        "rmse_cp": 963.647,
+        "sign_agreement": 0.8252
+      },
+      "search": {
+        "n": 469,
+        "mae_cp": 566.491,
+        "rmse_cp": 779.304,
+        "sign_agreement": 0.8507
+      }
+    }
+  },
+  "genoh_search": {
+    "n": 128,
+    "depth": 2,
+    "normal_width": 4,
+    "magic_width": 2,
+    "terminal_score": 10000,
+    "mp_score_weight": 0,
+    "same_action": 110,
+    "vs_teacher_depth_6": {
+      "static": {
+        "mae_cp": 525.14,
+        "rmse_cp": 791.96,
+        "sign_agreement": 0.867,
+        "mean_nodes": 219,
+        "magic_actions": 3754,
+        "mean_ms": 23.71
+      },
+      "search": {
+        "mae_cp": 498.667,
+        "rmse_cp": 667.461,
+        "sign_agreement": 0.867,
+        "mean_nodes": 219,
+        "magic_actions": 3754,
+        "mean_ms": 23.298
+      }
+    }
+  },
+  "workflow_run": "https://github.com/Tokky0117/gen-oh/actions/runs/47588718614"
+}

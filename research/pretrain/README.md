@@ -30,3 +30,4 @@ node research/pretrain/probe.cjs "$work/labels-$count.jsonl" "$work/model-$count
 
 - 1万局面の[モデル](models/10k.json)と[実測結果](../results/pretrain-10k.json)
 - 10万局面の[モデル](models/100k.json)と[実測結果](../results/pretrain-100k.json)
+- 100万局面の[モデル](models/1m.json)と[実測結果](../results/pretrain-1m.json)
