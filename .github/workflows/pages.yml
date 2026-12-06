@@ -29,7 +29,9 @@ jobs:
         run: python3 stable/scripts/build_pages.py stable preview public
       - name: Build the CPU latency probe for the preview environment
         if: github.ref == 'refs/heads/develop'
-        run: node preview/research/shogi/mobile/build.cjs public/test/shogi-latency.html
+        run: |
+          node preview/research/shogi/mobile/build.cjs public/test/shogi-latency.html
+          node preview/research/shogi/mobile/build.cjs public/test/shogi-match.html --match
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

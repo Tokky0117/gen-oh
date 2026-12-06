@@ -1,0 +1,118 @@
+{
+  "settings": {
+    "timeMs": 200,
+    "evalCount": 64,
+    "openings": 4,
+    "maxPlies": 128,
+    "referenceDepth": 8,
+    "maxDepth": 12,
+    "quietDepth": 1,
+    "fairyTimeMs": 50
+  },
+  "search": "baseline",
+  "opponent": "fairy",
+  "seed": 20261206,
+  "environment": {
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "node": "v24.22.3"
+  },
+  "teacher": {
+    "version": "Fairy-Stockfish 14 LB",
+    "nnue": false,
+    "threads": 1,
+    "hash_mib": 1,
+    "sha256": "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99"
+  },
+  "model": {
+    "label": "search",
+    "sha256": "5aca018c6b09ffc5d34c5e28d5f490d5407e2361e1a1997acec830da08a9c44a",
+    "dataset_positions": 1000000,
+    "training_positions": 725440
+  },
+  "match": {
+    "n": 8,
+    "win": 0,
+    "draw": 0,
+    "loss": 8,
+    "unresolved": 0,
+    "complete_opening_pairs": 4,
+    "pawn_drop_mates_excluded": 0,
+    "win_rate": 0,
+    "score_rate": 0,
+    "score_rate_bounds": [
+      0,
+      0
+    ],
+    "paired_hoeffding_95": [
+      0,
+      0.679
+    ]
+  },
+  "audit": {
+    "custom": {
+      "moves": 189,
+      "numeric_pairs": 173,
+      "thresholds": [
+        {
+          "cp": 200,
+          "n": 66,
+          "rate": 0.3815,
+          "confirmed_same_root": 31,
+          "forced_mate_against": 0
+        },
+        {
+          "cp": 400,
+          "n": 33,
+          "rate": 0.1908,
+          "confirmed_same_root": 17,
+          "forced_mate_against": 0
+        },
+        {
+          "cp": 800,
+          "n": 11,
+          "rate": 0.0636,
+          "confirmed_same_root": 5,
+          "forced_mate_against": 0
+        }
+      ],
+      "new_mate_against": 6,
+      "missed_mate": 0
+    },
+    "teacher": {
+      "moves": 193,
+      "numeric_pairs": 175,
+      "thresholds": [
+        {
+          "cp": 200,
+          "n": 29,
+          "rate": 0.1657,
+          "confirmed_same_root": 5,
+          "forced_mate_against": 0
+        },
+        {
+          "cp": 400,
+          "n": 15,
+          "rate": 0.0857,
+          "confirmed_same_root": 2,
+          "forced_mate_against": 0
+        },
+        {
+          "cp": 800,
+          "n": 1,
+          "rate": 0.0057,
+          "confirmed_same_root": 0,
+          "forced_mate_against": 0
+        }
+      ],
+      "new_mate_against": 0,
+      "missed_mate": 0
+    }
+  },
+  "custom_completed_depth_counts": {
+    "1": 18,
+    "2": 154,
+    "3": 17
+  }
+}

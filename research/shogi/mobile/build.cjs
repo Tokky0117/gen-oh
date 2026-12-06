@@ -20,7 +20,8 @@ const worker = [
   `const positions = ${JSON.stringify(fixture.positions.slice(0, 12))};`,
   read('research/shogi/mobile/worker.js'),
 ].join('\n');
-const html = read('research/shogi/mobile/template.html');
+const html = read(process.argv.includes('--match') ? 'research/shogi/mobile/match.html'
+  : 'research/shogi/mobile/template.html');
 assert(html.includes('/*__WORKER_SOURCE__*/') && html.includes('/*__MODEL_SHA__*/'));
 const destination = process.argv[2];
 assert(destination, 'Usage: build.cjs OUTPUT.html');

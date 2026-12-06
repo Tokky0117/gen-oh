@@ -1,0 +1,35 @@
+{
+  "settings": {
+    "timeMs": 200,
+    "evalCount": 64,
+    "openings": 4,
+    "maxPlies": 128,
+    "referenceDepth": 8,
+    "maxDepth": 12,
+    "quietDepth": 1,
+    "fairyTimeMs": 50
+  },
+  "teacher": {
+    "version": "Fairy-Stockfish 14 LB",
+    "nnue": false,
+    "threads": 1,
+    "hash_mib": 1,
+    "sha256": "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99"
+  },
+  "model": {
+    "label": "search",
+    "sha256": "5aca018c6b09ffc5d34c5e28d5f490d5407e2361e1a1997acec830da08a9c44a",
+    "dataset_positions": 1000000,
+    "training_positions": 725440
+  },
+  "match": {"n": 8, "games": [
+    {"custom_side":"sente","opening":["8g8f","5c5d","3i4h","6a7b","3g3f","2c2d","2h3h","5a4b","4h3i"],"moves":["8g8f","5c5d","3i4h","6a7b","3g3f","2c2d","2h3h","5a4b","4h3i","6c6d","7g7f","7b6c","8h6f","3c3d","6f2b+","3a2b","3i4h","B*4d","9i9h","4b3a","B*4f","4d9i+","7i6h","9i8i","6i5h","8i9h","3h3g","9h7f","1g1f","7f8f","9g9f","N*7f","2g2f","7f6h+","5h6h","L*2h","N*2c","2b2c","4i5h","N*7f","5i4i","7f6h+","5h6h","8f6h","4i3h","2h2i+","3h2i","6h5h","L*3c","2a3c","4f6d","6c6d","P*7b","5h4h","7b7a+","4h3g","S*2b","8b2b","7a8a","G*2h"],"final_sfen":"l+P3gk1l/7r1/ppp2pnsp/3gp1pp1/9/P5PPP/3PPP+b2/7g1/7KL b 2Nrbg3snl2p 61"},
+    {"custom_side":"gote","opening":["8g8f","5c5d","3i4h","6a7b","3g3f","2c2d","2h3h","5a4b","4h3i"],"moves":["8g8f","5c5d","3i4h","6a7b","3g3f","2c2d","2h3h","5a4b","4h3i","3c3d","7g7f","2b8h+","7i8h","B*5c","B*2c","5c8f","8h7g","8f7g+","8i7g","S*5c","7g6e","5c6d","6g6f","4a5b","2c3d+","P*3c","3d2d","4b5a","B*2c","6d6e","6f6e","7a6b","S*3b","3a3b","2c3b+","N*6g","5i4h","5a6a","3b2a","6a7a","4h3g","S*6f","2a1a","9c9d","1a3c","4c4d","3c4d","5d5e","L*5d","6f5g+","5d5b+","5g4g","3g4g","P*4f","2d4f","P*4h","G*6a"],"final_sfen":"lnkG5/1rgs+L4/1ppp4p/p4+B3/3Pp4/2P2+BP2/P2n1K1PP/5pR2/L2G1GSNL w 2SN5P 58"},
+    {"custom_side":"sente","opening":["4i4h","4a4b","6i5h","6a5b","2g2f","3c3d"],"moves":["4i4h","4a4b","6i5h","6a5b","2g2f","3c3d","7g7f","7a6b","8h2b+","3a2b","7i6h","B*8h","9i9h","2b3c","B*4f","8h9i+","8i7g","9i9h","7g6e","9h8g","5i4i","8g7f","6e5c+","4b5c","2h3h","L*2g","P*7g","7f5d","1g1f","2g2i+","3i2h","N*2g","2h2g","5d2g","4f7c+","6b7c","P*8d","2i2h","4i5i","2h3h","4h3h","2g3h","8d8c+","R*4i"],"final_sfen":"ln2k2nl/1r2g4/p+Pspgpspp/6p2/9/7PP/P1PPPPP2/3SG1+b2/4Kr2L b NLPbgsn2p 45"},
+    {"custom_side":"gote","opening":["4i4h","4a4b","6i5h","6a5b","2g2f","3c3d"],"moves":["4i4h","4a4b","6i5h","6a5b","2g2f","3c3d","2f2e","2b4d","2e2d","2c2d","2h2d","P*2b","2d3d","3a3b","3d2d","4d5e","2d2e","5e6d","2e2b+","5a4a","7g7f","8b6b","2b1a","7a7b","P*2b","9c9d","2b2a+","6d8f","8g8f","4a5a","2a3a","3b2a","1a2a","5a6a","3a3b","5b5a","3b4b","6b4b","G*7a","6a5b","8h3c","4b4a","2a3b","5a4b","3b4b","4a4b","3c4b+","5b4b","N*3d","4b3a","S*4b","3a2a","G*2b"],"final_sfen":"lnG4k1/2s2S1G1/1ppppp2p/p5N2/9/1PP6/P2PPPP1P/4GG3/LNS1K1SNL w RBL2Prbp 54"},
+    {"custom_side":"sente","opening":["3i4h","8b6b","1i1h","6a5b","6i6h","5b4b","6h6i","5a5b","3g3f","4b3b","1g1f","6b8b"],"moves":["3i4h","8b6b","1i1h","6a5b","6i6h","5b4b","6h6i","5a5b","3g3f","4b3b","1g1f","6b8b","7g7f","3c3d","8h2b+","3a2b","7i6h","B*5e","2h3h","5e9i+","B*4f","9i8i","6i5h","8i7h","3h3g","N*7g","6h7g","7h7g","N*6h","L*4e","4f7c+","8a7c","9g9f","7c6e","2g2f","7g7h","1f1e","6e7g","4i3h","7g6i+","5i4i","6i6h","5h6h","7h6h","4i3i","B*1i","3g2g","6h6g","N*4d","4c4d","P*6b","G*4i"],"final_sfen":"l1s2g1nl/1r1Pk1gs1/pp1pp2pp/5pp2/5l2P/P1P3PP1/1P1+bPP1R1/5SG1L/5gKNb b s2np 53"},
+    {"custom_side":"gote","opening":["3i4h","8b6b","1i1h","6a5b","6i6h","5b4b","6h6i","5a5b","3g3f","4b3b","1g1f","6b8b"],"moves":["3i4h","8b6b","1i1h","6a5b","6i6h","5b4b","6h6i","5a5b","3g3f","4b3b","1g1f","6b8b","3f3e","5b6a","7g7f","8b5b","4h3g","7a6b","5i6h","3a4b","7i7h","6a7a","6h7i","7a8b","7h7g","3c3d","3e3d","2b4d","7g6f","4a5a","3g4f","9c9d","2i3g","1c1d","8i7g","4d6f","6g6f","S*6g","B*8e","7c7d","7f7e","7d7e","8e6g","P*3h","7g8e","3h3i+","4i3i","7e7f","6f6e","7f7g+","8h7g","6c6d","7g1a+","9d9e","2h7h","9e9f","1a2a","9f9g+","9i9g","9a9g+","N*9d","8b9a","S*8b","9a9b","P*9c","8a9c","8e9c+"],"final_sfen":"4g2+B1/kS1srsg2/+Np2pp1p1/N2p2P1p/3P5/5S2P/+lP1BPPNP1/2R5L/2KG2G2 w NL3Pl2p 68"},
+    {"custom_side":"sente","opening":["2g2f","9c9d","2h4h","3a3b","9g9f","8b6b","3i3h","4a3a","5g5f","8c8d","4h5h"],"moves":["2g2f","9c9d","2h4h","3a3b","9g9f","8b6b","3i3h","4a3a","5g5f","8c8d","4h5h","3c3d","7i6h","5c5d","5h5g","3a4b","6i5h","4b5c","4i4h","7c7d","5i4i","5a4a","4i3i","4a3a","8h9g","6c6d","9g8f","9d9e","9f9e","8d8e","8f9g","9a9e","P*9f","9e9f","9g8h","P*9h","3i2h","9h9i+","1g1f","9i8i","8h9i","9f9i+","7g7f","N*6e","3h4i","6e5g+","4h5g","2b4d","4i4h","4d2f","N*5e","2f4d","5e4c","3b4c","P*9b","L*2d","2h3h","B*2g","3h3i","N*2f","3i2h","2f3h+"],"final_sfen":"1nsg2knl/P2r5/4gs1pp/2pppbpl1/1p7/2P1P3P/1P1PGPPb1/3SGS+nK1/+l+p5NL b r2p 63"},
+    {"custom_side":"gote","opening":["2g2f","9c9d","2h4h","3a3b","9g9f","8b6b","3i3h","4a3a","5g5f","8c8d","4h5h"],"moves":["2g2f","9c9d","2h4h","3a3b","9g9f","8b6b","3i3h","4a3a","5g5f","8c8d","4h5h","3c3d","5f5e","2b4d","5h5f","6a5b","6i5h","3a4b","5i6i","5a6a","4i4h","7a7b","7i7h","2a3c","3h2g","3c4e","2g3f","4e3g+","2i3g","1c1d","3f4e","4d3e","4e3d","4c4d","5f3f","3e2d","N*3e","6a7a","3e2c+","3b2c","3d2c+","N*5g","6i7i","5g6i+","7i6i","P*3e","3f8f","2d1e","1g1f","8d8e","8f8e","7b6a","N*8c","7a8b","S*7a","8b9b","1f1e","6b7b","B*8b","7b8b","8c9a+","9b9a","8e8b+"],"final_sfen":"knSs4l/1+R2gg3/2ppp2+S1/p4p2p/4P1p1P/P6P1/1PPP1PN2/1BS1GG3/LN1K4L w RL3Pbn 64"}
+  ]}
+}
