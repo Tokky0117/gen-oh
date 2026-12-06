@@ -54,6 +54,13 @@ jobs:
           node research/wasm/stage-release.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/teacher-source.tar.gz primary > /tmp/primary-stage.json
           stage_root=$(node -p "require('/tmp/primary-stage.json').root")
           node research/wasm/primary-test.cjs "$stage_root/manifest.json" /tmp/primary-report.json
+      - name: Test unified GEN-OH development environment (no deployment)
+        if: always()
+        run: |
+          node research/wasm/genoh-unit.test.cjs
+          node research/wasm/genoh-stage.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/teacher-source.tar.gz > /tmp/genoh-stage.json
+          stage_root=$(node -p "require('/tmp/genoh-stage.json').root")
+          node research/wasm/genoh-browser-test.cjs "$stage_root/manifest.json" /tmp/genoh-integration-report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -65,4 +72,5 @@ jobs:
             /tmp/teacher-comparison.json
             /tmp/teacher-stage-report.json
             /tmp/primary-report.json
+            /tmp/genoh-integration-report.json
           if-no-files-found: warn

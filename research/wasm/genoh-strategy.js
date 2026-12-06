@@ -1,0 +1,53 @@
+// No local shogi evaluation or search: Fairy-Stockfish provides the scores.
+(function(root){
+'use strict';
+const zero={max:0,recovery:0,initial:0,cost:1};
+const square=i=>String(9-i%9)+'abcdefghi'[Math.floor(i/9)];
+const usi=a=>a.kind==='drop'?' PLNSGBR'[a.piece]+'*'+square(a.dst):square(a.src)+square(a.dst)+(a.promote?'+':'');
+const score=e=>e.type==='cp'?e.value:(e.winner==='sente'?1:-1)*(100000-Math.min(999,e.moves||0));
+function invariant(ok,m){if(!ok)throw Error(m);}
+async function choose({E,s,rules,mode,engine,sfen,active=()=>true,progress=()=>{}}){
+ const start=performance.now(),side=s.turn,all=E.legal(s,rules),normal=all.filter(a=>a.kind!=='magic');
+ const magic=mode==='genoh'&&!E.check(s.board,side)?all.filter(a=>a.kind==='magic'):[];
+ invariant(normal.length||magic.length,'No legal action');
+ const rows=[];let calls=0;
+ const mp=n=>mode==='genoh'?rules.mpValue*(n.mp[0]-n.mp[1]):0;
+ async function ask(n,moves,depth,limit){
+  invariant(active(),'Cancelled');calls++;progress(calls);
+  const result=await engine.candidates(sfen(n),n.turn,moves,depth,limit);
+  invariant(active(),'Cancelled');return result;
+ }
+ if(normal.length){
+  const result=await ask(s,normal.map(usi),rules.depth,3);
+  for(const c of result.candidates){
+   const a=normal.find(a=>usi(a)===c.move);invariant(a,'Illegal engine action');
+   const n=E.outcomes(s,a,rules)[0];
+   rows.push({a,value:side*(score(c.evaluation)+mp(n)),evaluation:c.evaluation,depth:result.depth,pv:c.pv,kind:'normal'});
+  }
+ }
+ // Transitional current prototype: legal transformations are equally likely.
+ // Evaluate every legal outcome at depth 4, MultiPV 1.
+ for(const a of magic){
+  const outcomes=E.outcomes(s,a,rules),branches=[];
+  invariant(outcomes.length,'Missing magic outcomes');
+  for(const n of outcomes){
+   const moves=E.legal(n,zero).map(usi);
+   let evaluation,depth=0,pv=[];
+   if(!moves.length){
+    invariant(!E.legal(n,rules).length,'Magic-only continuation cannot be evaluated as normal shogi');
+    evaluation=E.check(n.board,n.turn)?{type:'mate',winner:n.turn===1?'gote':'sente',moves:0}:{type:'cp',value:0};
+   }else{
+    const result=await ask(n,moves,4,1);
+    evaluation=result.candidates[0].evaluation;depth=result.depth;pv=result.candidates[0].pv;
+   }
+   branches.push({piece:E.NAMES[Math.abs(n.board[a.dst])],probability:1/outcomes.length,evaluation,depth,pv,value:side*(score(evaluation)+mp(n))});
+  }
+  rows.push({a,value:branches.reduce((v,b)=>v+b.value*b.probability,0),kind:'magic',branches});
+ }
+ if(mode==='genoh')rows.sort((a,b)=>b.value-a.value);
+ invariant(rows.length,'Empty engine result');
+ return {action:rows[0].a,value:rows[0].value,alternatives:rows.slice(0,3),allCandidates:rows,nodes:calls,ms:Math.round(performance.now()-start),engine:'Fairy-Stockfish WASM 1.1.12',mode,magicEvaluated:magic.length};
+}
+root.GenOhFairy={choose,usi};
+if(typeof module!=='undefined')module.exports={choose,usi};
+})(globalThis);

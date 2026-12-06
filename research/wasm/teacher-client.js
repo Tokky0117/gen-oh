@@ -53,11 +53,12 @@ class BrowserTeacher{
       catch(e){clearTimeout(p.timer);this.pending=null;reject(e);this.close();}
     });
   }
-  async candidates(sfen,turn,legalMoves,depth=8){
+  async candidates(sfen,turn,legalMoves,depth=8,limit=3){
+    if(![1,3].includes(limit))throw Error('Unsupported candidate count');
     if(![4,8,12].includes(depth))throw Error('Unsupported search depth');
     if(this.closed||!legalMoves.length||![1,-1].includes(turn))throw Error('WASM invalid request');
     await this.init();
-    const count=Math.min(3,legalMoves.length);
+    const count=Math.min(limit,legalMoves.length);
     await this.send(['usinewgame','isready'],/^readyok\s*$/);
     await this.send(['setoption name MultiPV value '+count,'isready'],/^readyok\s*$/);
     const lines=await this.send(['position sfen '+sfen,'go depth '+depth+' searchmoves '+legalMoves.join(' ')],/^bestmove /);
