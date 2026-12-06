@@ -1,0 +1,34 @@
+name: CPU WASM browser research
+on:
+  push:
+    branches: [develop]
+    paths: ['research/wasm/**', '.github/workflows/cpu-wasm.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate prototype fixture positions
+        run: node research/fixtures.cjs /tmp/fixtures.json
+      - name: Install exact upstream package and test harness
+        run: |
+          cd research/wasm
+          npm install --ignore-scripts --no-audit --no-fund --no-save fairy-stockfish-nnue.wasm@1.1.12 playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Probe browser modes and special positions
+        run: node research/wasm/probe.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/fixtures.json /tmp/wasm-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wasm-research-report
+          path: /tmp/wasm-report.json
+          if-no-files-found: warn
