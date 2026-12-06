@@ -15,6 +15,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: stable-snapshot
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: transform-tool
+          path: tools-snapshot
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -36,6 +46,7 @@ jobs:
           node research/wasm/genoh-stage.cjs research/wasm/node_modules/fairy-stockfish-nnue.wasm /tmp/teacher-source.tar.gz /tmp/rebuilt-fairy > /tmp/genoh-rebuilt-stage.json
           stage_root=$(node -p "require('/tmp/genoh-rebuilt-stage.json').root")
           node -e "require('node:assert/strict').equal(require('/tmp/genoh-rebuilt-stage.json').engineOrigin,'source-rebuilt')"
+          node research/wasm/genoh-pages-dry-run.cjs "$stage_root/manifest.json" stable-snapshot . tools-snapshot
           node research/wasm/genoh-browser-test.cjs "$stage_root/manifest.json" /tmp/genoh-rebuilt-integration.json
       - uses: actions/upload-artifact@v4
         if: always()

@@ -1,0 +1,34 @@
+{
+  "run": 47619972472,
+  "develop": "adc9ea37540d7b6f67ef11f1b0c6a41cc008af12",
+  "sourceCommit": "b2e693ef1e111233ce3fb40685921708b3276ed6",
+  "engineOrigin": "source-rebuilt",
+  "compileSuccess": true,
+  "repeatBuildBitIdentical": false,
+  "files": {
+    "stockfish.js": {
+      "sha256": "afffc15f4c612e081d59fa3bc76a2bb76a051cd96549e8cfc6ea5bfc29b61b95",
+      "bytes": 64273
+    },
+    "stockfish.wasm": {
+      "sha256": "232d5066d55b5f8aa169dd80d0dcd4601df4e3491b18764fdb6678a0f354ce34",
+      "bytes": 1636277
+    }
+  },
+  "chromium": {
+    "pass": true,
+    "fixedPositions": 28,
+    "genohMs": 831,
+    "offlineMagicCalls": 105,
+    "verifiedRebuiltFiles": 12,
+    "blockedNetworkRequests": 4
+  },
+  "webkit": {
+    "pass": true,
+    "fixedPositions": 28,
+    "genohMs": 1828,
+    "offlineMagicCalls": 105,
+    "verifiedRebuiltFiles": 12,
+    "blockedNetworkRequests": 7
+  }
+}

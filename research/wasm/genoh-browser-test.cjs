@@ -2,12 +2,13 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const {chromium,webkit}=require('playwright');
 const manifest=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),output=process.argv[3],root=manifest.root;
 assert.equal(manifest.mode,'integrated');assert.equal(manifest.publicReleaseApproved,false);assert(manifest.sourceCandidateRebuild&&manifest.verifiedRebuiltFiles>=10);
-const prefix='/test/teacher-arena/',types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.wasm':'application/wasm','.gz':'application/gzip','.txt':'text/plain'};
+const pages=manifest.pagesDryRun===true;
+const prefix=pages?'/gen-oh/test/teacher-arena/':'/test/teacher-arena/',types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.wasm':'application/wasm','.gz':'application/gzip','.txt':'text/plain'};
 let blockNetwork=false,blockedRequests=0;
 const server=http.createServer((req,res)=>{
  if(blockNetwork){blockedRequests++;req.socket.destroy();return;}
  const u=new URL(req.url,'http://127.0.0.1');const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
- if(req.method!=='GET'||!u.pathname.startsWith(prefix)||!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
+ if(req.method!=='GET'||!(pages?u.pathname.startsWith('/gen-oh/'):u.pathname.startsWith(prefix))||!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'text/plain','Cache-Control':'no-store'});fs.createReadStream(file).pipe(res);
 });
 async function run(browserType,origin,name){
@@ -19,7 +20,15 @@ async function run(browserType,origin,name){
    p.on('pageerror',e=>console.log('integrated-page-error',name,phase,String(e)));
   }
   const onlineDialogs=[],offlineDialogs=[];observe(page,onlineDialogs,'online');
-  await page.goto(origin+prefix);await page.waitForURL('**/arena.html',{timeout:20000});
+  if(pages){
+   await page.goto(origin+'/gen-oh/');
+   assert(!(await page.evaluate(()=>crossOriginIsolated)));
+   await page.goto(origin+'/gen-oh/tools/transform/');
+   assert(!(await page.evaluate(()=>crossOriginIsolated)));
+   await page.goto(origin+'/gen-oh/test/');
+   await page.waitForURL('**/teacher-arena/arena.html',{timeout:25000});
+  }else await page.goto(origin+prefix);
+  await page.waitForURL('**/arena.html',{timeout:20000});
   assert(await page.evaluate(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function'));
   async function move(page){
    await page.locator('#board button').nth(56).click();await page.locator('#board button').nth(47).click();
@@ -70,7 +79,7 @@ async function run(browserType,origin,name){
    offlineGenoh=await move(offline);assert.equal(offlineGenoh.mode,'genoh');assert(offlineGenoh.magicEvaluated>0);
    networkRequests=blockedRequests;
   }finally{blockNetwork=false;if(name==='chromium')await context.setOffline(false);}
-  return {engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
+  return {pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
  }finally{blockNetwork=false;await browser.close();}
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,report={};
