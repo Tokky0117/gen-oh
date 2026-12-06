@@ -125,3 +125,6 @@
 - ユーザー提供の /test/teacher-probe/ 診断結果: iPhone OS 18_7表記、Safari Version/27.2表記（UA申告値、OS実バージョンは未確認）。secureContext=true、isolated=true、sharedArrayBuffer=true、worker.isolated=true、worker.sharedMemory=true、previous=41、value=42、pass=true。
 - 診断用スコープでオリジン間分離と共有メモリのWorker往復が実機成功したことを確認。Safari全体の非対応説は否定できる。対局用スコープのService Worker制御・COOP/COEP付与・起動経路の状態は未確認。PWA実機の互換性およびFairy-Stockfishの実際の探索はこの診断では保証されない。
 - 起動修復版14e32bef0の公開CI 47634963185 は確認時実行中。修復版の公開成功後に /test/ からSafariで起動し、CPU応手まで検証。失敗時は新起動画面の分離/共有メモリ/SW/ホーム画面状態を取得する。今回の変更は診断記録のみ。main、D25/D26のルール・MP要件、CPU設定変更なし。
+
+## 2026-12-06 CPU難易度の現行仕様集約
+- ユーザー指示により [要件定義](REQUIREMENTS.md) に通常将棋・幻王の5段階、Skill/時間/探索深さ、共通エンジン設定、候補解析、モード別初期値と変更方法を記載。PyChess/fairyfishnetの8段階は比較参考（未採用）として明記。入門・初級が弱く中級以上が強いというユーザー所感、起動障害解消報告、難易度校正未実施を記録。D25/D26の要件維持。ゲームコード、難易度設定、mainは変更なし。文書更新のため追加動作試験は未実施。
