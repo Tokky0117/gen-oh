@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
 const manifest=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),output=process.argv[3],root=manifest.root;
-assert.equal(manifest.mode,'integrated');assert.equal(manifest.publicReleaseApproved,false);
+assert.equal(manifest.mode,'integrated');assert.equal(manifest.publicReleaseApproved,false);assert(manifest.sourceCandidateRebuild&&manifest.verifiedRebuiltFiles>=10);
 const prefix='/test/teacher-arena/',types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.wasm':'application/wasm','.gz':'application/gzip','.txt':'text/plain'};
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://127.0.0.1');const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
@@ -31,8 +31,13 @@ async function run(browserType,origin){
   const genoh=await move();assert.equal(genoh.mode,'genoh');assert(genoh.magicEvaluated>0&&genoh.nodes>1);
   for(const row of genoh.allCandidates.filter(x=>x.kind==='magic'))assert(Math.abs(row.branches.reduce((n,x)=>n+x.probability,0)-1)<1e-9);
   assert((await page.request.get(origin+prefix+'Copying.txt')).ok());
-  assert((await page.request.get(origin+prefix+'NOTICES.html')).ok());
-  return {pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms};
+  const notices=await page.request.get(origin+prefix+'NOTICES.html');assert(notices.ok());assert((await notices.text()).includes(manifest.sourceBundle));
+  for(const [name,hash] of [[manifest.sourceBundle,manifest.sourceBundleSha256],[manifest.sourceName,manifest.sourceSha256]]){
+   const response=await page.request.get(origin+prefix+name);assert(response.ok(),name);
+   assert.equal(require('node:crypto').createHash('sha256').update(await response.body()).digest('hex'),hash,name);
+  }
+  const sums=await page.request.get(origin+prefix+'SHA256SUMS.txt');assert(sums.ok());assert((await sums.text()).includes('stockfish.wasm'));
+  return {pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
  }finally{await browser.close();}
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,report={};

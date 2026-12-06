@@ -1,15 +1,21 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+function cleanTemplate(template){
+ const a=template.indexOf('const VALUES=['),b=template.indexOf('function label(',a);
+ assert(a>=0&&b>a,'legacy evaluation boundary');
+ template=(template.slice(0,a)+template.slice(b)).replace('outcomes,evaluate,choose,label','outcomes,label');
+ const c=template.indexOf('function cancelCPU(){'),d=template.indexOf('function reset(){',c);
+ assert(c>=0&&d>c,'legacy CPU bridge boundary');
+ return template.slice(0,c)+'/*__GENOH_CPU_BRIDGE__*/\n'+template.slice(d);
+}
 function getInputs(){
- return {template:read('index.html'),serializer:read('research/pretrain/positions.cjs').match(/(const pieces = [\s\S]*?)\nfunction randomFor\(/)?.[1],strategy:read('research/wasm/genoh-strategy.js'),bridge:read('research/wasm/genoh-bridge.js')};
+ return {template:cleanTemplate(read('index.html')),serializer:read('research/pretrain/positions.cjs').match(/(const pieces = [\s\S]*?)\nfunction randomFor\(/)?.[1],strategy:read('research/wasm/genoh-strategy.js'),bridge:read('research/wasm/genoh-bridge.js')};
 }
 function build({template,serializer,strategy,bridge}=getInputs()){
  assert(serializer&&strategy&&bridge);
  const rep=(a,b)=>{assert(template.includes(a),a);template=template.replace(a,()=>b);};
  const cut=(start,end,insert)=>{const a=template.indexOf(start),b=template.indexOf(end,a);assert(a>=0&&b>a,start);template=template.slice(0,a)+insert+template.slice(b);};
  // Only generated integrated test build changes. Preserve original rule and AI assets.
- cut('const VALUES=[','function label(','');
- rep('outcomes,evaluate,choose,label','outcomes,label');
  rep("if(s.mp[idx(s.turn)]>=r.cost)for(let i=0;i<81;i++)","if(!check(s.board,s.turn)&&s.mp[idx(s.turn)]>=r.cost)for(let i=0;i<81;i++)");
  rep('if(s.mp[idx(s.turn)]<r.cost)return [];','if(check(s.board,s.turn)||s.mp[idx(s.turn)]<r.cost)return [];');
  rep('if(check(n,s))return [];out.push(n);','if(check(n,s))continue;out.push(n);');
@@ -25,7 +31,7 @@ function build({template,serializer,strategy,bridge}=getInputs()){
  rep('function render(){displayPlayer(\'enemy\',-1);displayPlayer(\'human\',1);','function render(){displayPlayer(\'enemy\',-1);displayPlayer(\'human\',1);document.querySelectorAll(".mp").forEach(el=>el.style.display=mode==="normal"?"none":"");$("magic").hidden=mode==="normal";$("magicHint").hidden=mode==="normal";');
  rep('引き分け（合法手なし）','引き分け');
  cut("$('decision').textContent=decision?",'function clickSquare(',"$('decision').textContent=showDecision(decision);}\n");
- cut('function cancelCPU(){','function reset(){',bridge+'\n');
+ rep('/*__GENOH_CPU_BRIDGE__*/',bridge);
  rep("function reset(){cancelCPU();s=E.initial(rules);","function reset(){cancelCPU();if($('promotion').open)$('promotion').close();s=E.initial(rules);");
  cut("$('apply').onclick=()=>{","$('export').onclick=", "$('mode').onchange=changeMode;$('apply').onclick=applySettings;");
  rep("version:'0.2',rules,records,finalState:s","version:'fairy-integration-test',mode,rules,records,finalState:s");
@@ -33,5 +39,5 @@ function build({template,serializer,strategy,bridge}=getInputs()){
  assert(!template.includes('Shogi.choose(')&&!template.includes('function choose(s,r=DEFAULT)'));
  return template;
 }
-module.exports={build,getInputs};
+module.exports={build,getInputs,cleanTemplate};
 if(require.main===module){const [dir,out]=process.argv.slice(2);assert(dir&&out);const inputs={};for(const name of ['template','serializer','strategy','bridge'])inputs[name]=fs.readFileSync(path.join(dir,name+'.txt'),'utf8');fs.writeFileSync(out,build(inputs));}
