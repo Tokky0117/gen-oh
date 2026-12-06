@@ -14,8 +14,8 @@ function prepareGame(){
  $('isolationMessage').textContent=canRepair&&!attempted?'起動環境を再確認しています。':'この起動環境では共有メモリが利用できません。';
  if(canRepair&&!attempted)location.replace('./index.html?repair=1');
 }
-let fairy=null;
-function cancelCPU(){generation++;if(fairy){fairy.close();fairy=null;}busy=false;}
+let fairy=null,displayEvaluator=null;
+function cancelCPU(){generation++;if(displayEvaluator){displayEvaluator.close();displayEvaluator=null;}if(fairy){fairy.close();fairy=null;}busy=false;}
 async function startCPU(){
  if(!engineEnvironmentReady()){$('status').textContent='共有メモリを利用できません。Safariで起動し直してください。';return;}
  busy=true;render();const token=++generation;
@@ -24,13 +24,28 @@ async function startCPU(){
   const result=await GenOhFairy.choose({E,s,rules,mode,engine:fairy,sfen,history:mode==='normal'?{initial:sfen(history[0]),moves:records.map(r=>GenOhFairy.usi(r.action))}:undefined,active:()=>token===generation,progress:n=>{if(token===generation)$('status').textContent='Fairy-Stockfish 思考中…（評価 '+n+' 件）';}});
   if(token!==generation)return;
   if(!E.legal(s,rules).some(a=>JSON.stringify(a)===JSON.stringify(result.action)))throw Error('非合法着手');
-  accept(result);
+  const chosen=E.sampleOutcome(E.distribution(s,result.action,rules));
+  if(!chosen)throw Error('行動結果なし');
+  const before=s,after=chosen.state;
+  const positionEvaluation={before:null,after:null,depth:4,scope:'board-only'};
+  try{
+   if(!displayEvaluator)displayEvaluator=new BrowserTeacher(()=>Stockfish(),{hash:1});
+   for(const [key,n] of [['before',before],['after',after]]){
+    if(token!==generation)return;
+    const moves=E.legal(n,{...rules,max:0,recovery:0,initial:0,cost:1}).map(GenOhFairy.usi);
+    if(!moves.length){if(E.check(n.board,n.turn))positionEvaluation[key]={type:'mate',winner:n.turn===1?'gote':'sente',moves:0};continue;}
+    const scored=await displayEvaluator.candidates(sfen(n),n.turn,moves,4,1);
+    positionEvaluation[key]=scored.candidates[0]?.evaluation??null;
+   }
+  }catch(e){if(token!==generation)return;displayEvaluator?.close();displayEvaluator=null;positionEvaluation.error=String(e);}
+  if(token!==generation)return;
+  accept({...result,positionEvaluation},chosen);
  }catch(error){
   if(token!==generation)return;
   cancelCPU();render();$('status').textContent='Fairy-Stockfishエラー: '+error.message+'。待った・新規対局で再開してください。';
  }
 }
-function accept(result){decision={...result,alternatives:result.alternatives.map(x=>({...x,label:E.label(s,x.a)}))};commit(result.action,decision);}
+function accept(result,chosen){decision={...result,alternatives:result.alternatives.map(x=>({...x,label:E.label(s,x.a)}))};commit(result.action,decision,chosen);}
 function evaluationText(e){if(!e)return '評価未取得';return e.type==='cp'?(e.value>=0?'+':'')+e.value+' cp':(e.winner==='sente'?'先手':'後手')+'詰み '+e.moves;}
 function showDecision(d){
  if(!d)return 'まだCPUは行動していません。';
@@ -58,7 +73,7 @@ function syncSettings(){
 function changeMode(){
  const next=$('mode').value;
  if(!(next in strengths))return;
- if(records.length&&!confirm('対戦形式を変更して新規対局しますか？')){$('mode').value=mode;return;}
+ if(matchActive&&records.length&&!confirm('対戦形式を変更して新規対局しますか？')){$('mode').value=mode;return;}
  mode=next;$('depth').value=String(strengths[mode]);rules=modeRules();syncSettings();reset();
 }
 function applySettings(){
@@ -66,7 +81,7 @@ function applySettings(){
  const keys=['max','recovery','initial','mpValue'];
  const n={...Object.fromEntries(keys.map(k=>[k,Number($(k).value)])),cost:40,depth:Number($('depth').value)};
  if(!GenOhFairy.profiles[n.depth]||keys.some(k=>$(k).value===''||!$(k).checkValidity())||n.initial>n.max||n.recovery>n.max||n.cost>n.max||!Object.values(n).every(Number.isInteger)){$('settingMsg').textContent='MP設定を確認してください。';return;}
- if(records.length&&!confirm('設定を反映し、新規対局しますか？'))return;
+ if(matchActive&&records.length&&!confirm('設定を反映し、新規対局しますか？'))return;
  genohRules[mode]=n;strengths[mode]=n.depth;rules=modeRules();reset();$('settings').open=false;$('settingMsg').textContent='反映済み';
 }
 

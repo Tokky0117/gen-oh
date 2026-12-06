@@ -35,7 +35,7 @@ async function smoke(type,name){
   assert.equal(await page.locator('#appVersion').textContent(),expected.version);
   assert.equal(await page.locator('#appBuild').textContent(),expected.build);
   assert(await page.locator('#isolationProblem').isHidden());
-  await page.selectOption('#mode','normal');await page.selectOption('#depth','4');
+  await page.selectOption('#mode','normal');await page.selectOption('#depth','4');await page.click('#startMatch');
   await page.locator('#board button').nth(56).click();await page.locator('#board button').nth(47).click();
   await page.waitForFunction(()=>records.length===2||document.querySelector('#status').textContent.includes('エラー'),undefined,{timeout:90000});
   const result=await page.evaluate(()=>({count:records.length,engine:decision?.engine,status:document.querySelector('#status').textContent,isolated:crossOriginIsolated}));

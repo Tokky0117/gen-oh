@@ -75,10 +75,11 @@ async function run(browserType,origin,name){
   await page.waitForURL('**/arena.html',{timeout:30000});
   assert.equal(await page.locator('#appVersion').textContent(),loadedVersion);assert.equal(await page.locator('#appBuild').textContent(),loadedBuild);
   async function move(page){
+   if(await page.locator('#startMatch').isVisible())await page.click('#startMatch');
    await page.locator('#board button').nth(56).click();await page.locator('#board button').nth(47).click();
    await page.waitForFunction(()=>records.length===2||document.querySelector('#status').textContent.includes('エラー'),{},{timeout:180000});
    const r=await page.evaluate(()=>({records,decision,status:document.querySelector('#status').textContent}));
-   assert.equal(r.records.length,2,r.status);assert(r.decision.engine.includes('Fairy-Stockfish'));return r.decision;
+   assert.equal(r.records.length,2,r.status);assert(r.decision.engine.includes('Fairy-Stockfish'));assert(r.decision.positionEvaluation?.scope==='board-only');assert(r.decision.positionEvaluation.before&&r.decision.positionEvaluation.after,JSON.stringify(r.decision.positionEvaluation));return r.decision;
   }
   async function exerciseTurns(p,expectedMode){
    for(let turn=0;turn<3;turn++){
@@ -106,17 +107,20 @@ async function run(browserType,origin,name){
    const before=await p.evaluate(()=>({count:records.length,previous:JSON.stringify(history.at(-3))}));
    await p.click('#undo');
    assert(await p.evaluate(({count,previous})=>records.length===count-2&&JSON.stringify(s)===previous&&!busy,before),'Undo did not restore prior position');
-   await p.click('#restart');
+   await p.click('#endTab');await p.click('#restart');
+   assert(await p.locator('#setupScreen').isVisible());
    await p.waitForFunction(()=>records.length===0&&history.length===1&&decision===null&&!busy&&s.turn===1);
    return {additionalCpuTurns:3,undo:true,restart:true};
   }
   assert(await page.evaluate(()=>mode==='genoh'&&rules.max===100&&rules.recovery===3&&rules.initial===0&&rules.cost===40&&rules.mpValue===4&&s.mp[0]===3));
-  for(const width of [320,390,430]){
-   await page.setViewportSize({width,height:844});
-   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelectorAll('#board button').length===81&&document.querySelector('#human [role=meter]').getAttribute('aria-valuenow')==='3'));
+  assert(await page.locator('#setupScreen').isVisible());await page.click('#startMatch');
+  for(const [width,height] of [[320,568],[390,664],[430,844]]){
+   await page.setViewportSize({width,height});
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight&&document.querySelector('#matchScreen').scrollHeight<=document.querySelector('#matchScreen').clientHeight+1&&document.querySelector('#board').getBoundingClientRect().width>200&&document.querySelectorAll('#board button').length===81&&document.querySelector('#human [role=meter]').getAttribute('aria-valuenow')==='3'));
   }
   await page.setViewportSize({width:390,height:844});
   assert(await page.locator('#magic').isDisabled());
+  await page.click('#endTab');await page.click('#restart');
   await page.selectOption('#mode','genoh_magic');
   assert(await page.evaluate(()=>mode==='genoh_magic'&&rules.max===100&&rules.recovery===10&&s.mp[0]===10));
   await page.locator('#settings summary').click();await page.fill('#max','120');await page.fill('#recovery','12');await page.click('#apply');
@@ -129,17 +133,18 @@ async function run(browserType,origin,name){
   assert.equal(await page.locator('#depth').inputValue(),'12');
   const normal=await move(page);assert.equal(normal.mode,'normal');assert.equal(normal.magicEvaluated,0);assert.equal(normal.nodes,1);assert(normal.alternatives.length>=1);
   assert.equal(normal.strengthLevel,12);assert.equal(normal.search.budgetMs,6000);assert.equal(normal.search.skill,20);assert.equal(normal.search.hashMiB,1);assert.equal(normal.search.multiPV,1);assert(normal.search.depth>0&&normal.search.nodes>0);
-  const beforeStrength=await page.evaluate(()=>JSON.stringify({s,records}));
-  await page.selectOption('#depth','4');assert.equal(await page.evaluate(()=>JSON.stringify({s,records})),beforeStrength,'Strength change reset game');
+  await page.click('#thinkingTab');assert((await page.locator('#decision').textContent()).includes('着手後'));await page.locator('#thinkingDialog form button').click();
+  await page.click('#recordTab');assert.equal(await page.locator('#log li').count(),2);await page.locator('#recordDialog form button').click();
+  await page.click('#endTab');await page.click('#restart');await page.selectOption('#depth','4');await page.click('#startMatch');
   assert.equal(await page.evaluate(()=>rules.depth),4);
   const normalRegression=await exerciseTurns(page,'normal');
   await move(page);
-  await page.selectOption('#mode','genoh');
+  await page.click('#endTab');await page.click('#restart');await page.selectOption('#mode','genoh');
   await page.waitForFunction(()=>mode==='genoh'&&records.length===0&&rules.max>0&&!document.querySelector('#magic').hidden);
-  assert(onlineDialogs.some(d=>d.type==='confirm'&&d.message.includes('対戦形式')),'Online mode confirmation missing');
+  assert(onlineDialogs.some(d=>d.type==='confirm'&&d.message.includes('設定画面')),'Online mode confirmation missing');
   await page.locator('#settings summary').click();
   await page.fill('#initial','40');await page.selectOption('#depth','4');await page.click('#apply');
-  assert(await page.locator('#magic').isEnabled());
+  await page.click('#startMatch');assert(await page.locator('#magic').isEnabled());
   await page.click('#magic');
   assert((await page.locator('#board .magic').count())>0);
   await page.click('#magic');
@@ -147,6 +152,7 @@ async function run(browserType,origin,name){
   const genoh=await move(page);assert.equal(genoh.mode,'genoh');assert(genoh.magicEvaluated>0&&genoh.nodes>1);
   for(const row of genoh.allCandidates.filter(x=>x.kind==='magic'))assert(Math.abs(row.branches.reduce((n,x)=>n+x.probability,0)-1)<1e-9);
   const genohRegression=await exerciseTurns(page,'genoh');
+  await page.click('#startMatch');await page.click('#endTab');await page.click('#resign');assert(await page.evaluate(()=>ended===-1&&resigned&&records.length===0&&!busy));await page.click('#endTab');await page.click('#restart');
   assert((await page.request.get(origin+prefix+'Copying.txt')).ok());
   const notices=await page.request.get(origin+prefix+'NOTICES.html');assert(notices.ok());const noticeText=await notices.text();assert(noticeText.includes(manifest.sourceBundle));
   if(manifest.publicReleaseApproved){assert(noticeText.includes('GPL-3.0-only'));assert(!noticeText.includes('未承認'));assert((await page.request.get(origin+prefix+'INTEGRATED-LICENSE.txt')).ok());assert((await page.request.get(origin+prefix+'package-provenance.json')).ok());}
@@ -175,14 +181,14 @@ async function run(browserType,origin,name){
    assert.equal(await offline.locator('#appVersion').textContent(),loadedVersion);assert.equal(await offline.locator('#appBuild').textContent(),loadedBuild);
    await offline.selectOption('#mode','normal');await offline.selectOption('#depth','6');offlineNormal=await move(offline);assert.equal(offlineNormal.search.skill,5);assert.equal(offlineNormal.search.budgetMs,700);
    assert.equal(offlineNormal.mode,'normal');assert.equal(offlineNormal.magicEvaluated,0);
-   await offline.selectOption('#mode','genoh');
+   await offline.click('#endTab');await offline.click('#restart');await offline.selectOption('#mode','genoh');
    await offline.waitForFunction(()=>mode==='genoh'&&records.length===0&&rules.max>0&&!document.querySelector('#magic').hidden);
-   assert(offlineDialogs.some(d=>d.type==='confirm'&&d.message.includes('対戦形式')),'Offline mode confirmation missing');
+   assert(offlineDialogs.some(d=>d.type==='confirm'&&d.message.includes('設定画面')),'Offline mode confirmation missing');
    await offline.locator('#settings summary').click();await offline.fill('#initial','40');await offline.selectOption('#depth','4');await offline.click('#apply');
    offlineGenoh=await move(offline);assert.equal(offlineGenoh.mode,'genoh');assert(offlineGenoh.magicEvaluated>0);
    networkRequests=blockedRequests;
   }finally{blockNetwork=false;if(name==='chromium')await context.setOffline(false);}
-  return {directArenaRepair:true,isolationFailureBlocksGame:true,normalRegression,genohRegression,migration,offlineEntry:migration?'existing-test-start-url':'child-index',pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,normalMaxSearch:normal.search,strengthChangePreservesGame:true,offlineStrength:offlineNormal.search,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
+  return {directArenaRepair:true,isolationFailureBlocksGame:true,normalRegression,genohRegression,migration,offlineEntry:migration?'existing-test-start-url':'child-index',pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,normalMaxSearch:normal.search,preMatchSetup:true,offlineStrength:offlineNormal.search,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
  }finally{blockNetwork=false;legacyPages=false;await browser.close();}
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,report={};
