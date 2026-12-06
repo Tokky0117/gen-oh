@@ -1,0 +1,27 @@
+{
+  "run": 47621691096,
+  "develop": "cfb509b67fea5ed130208b78af792915a7827abb",
+  "pagesDryRun": true,
+  "engineOrigin": "source-rebuilt",
+  "oldCache": "gen-oh-test-48d2366bb4d85f1e",
+  "launcherCache": "gen-oh-test-launcher-65e912d791124128",
+  "chromium": {
+    "pass": true,
+    "oldCacheRemoved": true,
+    "unrelatedCachePreserved": true,
+    "offlineEntry": "existing-test-start-url",
+    "genohMs": 951,
+    "offlineMagicCalls": 105,
+    "blockedNetworkRequests": 7
+  },
+  "webkit": {
+    "pass": true,
+    "oldCacheRemoved": true,
+    "unrelatedCachePreserved": true,
+    "offlineEntry": "existing-test-start-url",
+    "genohMs": 2011,
+    "offlineMagicCalls": 105,
+    "blockedNetworkRequests": 9
+  },
+  "sourceWasmSha256": "7689e00d12319de4b4d3fcbdb37c72c29cd1a067956c54e4d626bd9ffff4a970"
+}

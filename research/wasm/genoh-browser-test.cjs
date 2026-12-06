@@ -54,9 +54,30 @@ async function run(browserType,origin,name){
    const r=await page.evaluate(()=>({records,decision,status:document.querySelector('#status').textContent}));
    assert.equal(r.records.length,2,r.status);assert(r.decision.engine.includes('Fairy-Stockfish'));return r.decision;
   }
+  async function exerciseTurns(p,expectedMode){
+   for(let turn=0;turn<3;turn++){
+    const before=await p.evaluate(()=>({count:records.length,ended,action:acts.find(a=>a.kind==='move')}));
+    assert.equal(before.ended,null,'Unexpected early game end');assert(before.action,'No legal board move');
+    const a=before.action;
+    await p.locator('#board button').nth(a.src).click();
+    await p.locator('#board button').nth(a.dst).click();
+    if(await p.locator('#promotion').evaluate(d=>d.open))await p.locator(a.promote?'#promote':'#notPromote').click();
+    await p.waitForFunction(count=>records.length>=count+2||ended!==null||document.querySelector('#status').textContent.includes('エラー'),before.count,{timeout:180000});
+    const verified=await p.evaluate(()=>({count:records.length,ended,busy,turn:s.turn,history:history.length,mode:decision?.mode,engine:decision?.engine,status:document.querySelector('#status').textContent}));
+    assert.equal(verified.count,before.count+2,verified.status);assert.equal(verified.history,verified.count+1);assert.equal(verified.turn,1);assert.equal(verified.busy,false);assert.equal(verified.mode,expectedMode);assert(verified.engine.includes('Fairy-Stockfish'));
+   }
+   const before=await p.evaluate(()=>({count:records.length,previous:JSON.stringify(history.at(-3))}));
+   await p.click('#undo');
+   assert(await p.evaluate(({count,previous})=>records.length===count-2&&JSON.stringify(s)===previous&&!busy,before),'Undo did not restore prior position');
+   await p.click('#restart');
+   await p.waitForFunction(()=>records.length===0&&history.length===1&&decision===null&&!busy&&s.turn===1);
+   return {additionalCpuTurns:3,undo:true,restart:true};
+  }
   await page.selectOption('#mode','normal');
   assert(await page.evaluate(()=>rules.max===0&&s.mp.every(n=>n===0)&&document.querySelector('#magic').hidden));
   const normal=await move(page);assert.equal(normal.mode,'normal');assert.equal(normal.magicEvaluated,0);assert.equal(normal.nodes,1);assert(normal.alternatives.length===3);
+  const normalRegression=await exerciseTurns(page,'normal');
+  await move(page);
   await page.selectOption('#mode','genoh');
   await page.waitForFunction(()=>mode==='genoh'&&records.length===0&&rules.max>0&&!document.querySelector('#magic').hidden);
   assert(onlineDialogs.some(d=>d.type==='confirm'&&d.message.includes('対戦形式')),'Online mode confirmation missing');
@@ -64,6 +85,7 @@ async function run(browserType,origin,name){
   await page.fill('#cost','1');await page.selectOption('#depth','4');await page.click('#apply');
   const genoh=await move(page);assert.equal(genoh.mode,'genoh');assert(genoh.magicEvaluated>0&&genoh.nodes>1);
   for(const row of genoh.allCandidates.filter(x=>x.kind==='magic'))assert(Math.abs(row.branches.reduce((n,x)=>n+x.probability,0)-1)<1e-9);
+  const genohRegression=await exerciseTurns(page,'genoh');
   assert((await page.request.get(origin+prefix+'Copying.txt')).ok());
   const notices=await page.request.get(origin+prefix+'NOTICES.html');assert(notices.ok());assert((await notices.text()).includes(manifest.sourceBundle));
   for(const [name,hash] of [[manifest.sourceBundle,manifest.sourceBundleSha256],[manifest.sourceName,manifest.sourceSha256]]){
@@ -97,7 +119,7 @@ async function run(browserType,origin,name){
    offlineGenoh=await move(offline);assert.equal(offlineGenoh.mode,'genoh');assert(offlineGenoh.magicEvaluated>0);
    networkRequests=blockedRequests;
   }finally{blockNetwork=false;if(name==='chromium')await context.setOffline(false);}
-  return {migration,offlineEntry:migration?'existing-test-start-url':'child-index',pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
+  return {normalRegression,genohRegression,migration,offlineEntry:migration?'existing-test-start-url':'child-index',pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
  }finally{blockNetwork=false;legacyPages=false;await browser.close();}
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,report={};
