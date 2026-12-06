@@ -1,0 +1,90 @@
+{
+  "date_jst": "2026-12-06",
+  "provenance": "Summary transcribed from GitHub Actions job logs; not raw artifacts",
+  "native": {
+    "run": 47538893673,
+    "job": 145732446749,
+    "engine": "Fairy-Stockfish 14 largeboard classical",
+    "total": 28,
+    "passed": 28,
+    "magic_positions": 22,
+    "scores": {
+      "initial": 38,
+      "pawn": 69,
+      "rook": 346,
+      "three_rooks": 915,
+      "promoted_and_hand": 662,
+      "in_check": null
+    }
+  },
+  "calibration": {
+    "run": 47539787016,
+    "job": 145735219702,
+    "positions": 192,
+    "checked": 4,
+    "scale": 3.016836,
+    "scale_adopted": false,
+    "train_raw": {
+      "n": 124,
+      "mae": 675.06,
+      "rmse": 898.16,
+      "sign_agreement": 0.7742
+    },
+    "train_scaled": {
+      "n": 124,
+      "mae": 336.62,
+      "rmse": 426.69,
+      "sign_agreement": 0.7742
+    },
+    "validation_raw": {
+      "n": 64,
+      "mae": 453.44,
+      "rmse": 693,
+      "sign_agreement": 0.8125
+    },
+    "validation_scaled": {
+      "n": 64,
+      "mae": 380.35,
+      "rmse": 754.23,
+      "sign_agreement": 0.8125
+    },
+    "mirror_pairs": 94,
+    "mirror_mae": 8.19,
+    "mirror_max": 100,
+    "batch_total_ms": 280.4,
+    "batch_ms_per_position": 1.4604,
+    "fresh_mean_ms": 260.6,
+    "fresh_batch_match": 8
+  },
+  "wasm": {
+    "package": "fairy-stockfish-nnue.wasm@1.1.12",
+    "engine_commit": "b2e693ef",
+    "failed_setup_run": 47585398855,
+    "failed_setup_reason": "Playwright unsupported Ubuntu 26.04",
+    "run": 47585453550,
+    "job": 145879294712,
+    "runner": "ubuntu-24.04",
+    "chromium_plain": {
+      "status": "unavailable",
+      "error": "ReferenceError: SharedArrayBuffer is not defined"
+    },
+    "chromium_isolated": {
+      "passed": 28,
+      "total": 28,
+      "startup_ms": 918.42,
+      "batch_ms": 118.8
+    },
+    "webkit_plain": {
+      "status": "unavailable",
+      "error": "ReferenceError: Can't find variable: SharedArrayBuffer"
+    },
+    "webkit_isolated": {
+      "passed": 28,
+      "total": 28,
+      "startup_ms": 952.8,
+      "batch_ms": 102.58
+    },
+    "iphone_measured": false
+  },
+  "integration_approved": false
+}

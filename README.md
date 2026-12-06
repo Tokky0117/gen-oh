@@ -1,2 +1,25 @@
-# gen-oh
-将棋×戦略RPG「幻王」
+# 幻王（GEN-OH）
+
+将棋×戦略RPG。通常の将棋にMPと魔法を加えた、iPhoneで遊べる個人用PWAを開発する。
+現行試作は v0.2.1、自作簡易CPUとの対局が可能。正式版は未公開。
+既存将棋AIの統合は研究段階で、取り込み方式のユーザー承認が必要。
+
+## 環境
+- [幻王 TEST](https://tokky0117.github.io/gen-oh/test/) — develop
+- [幻王](https://tokky0117.github.io/gen-oh/) — main（正式公開前の案内）
+- GitHub Actionsによる公開。ゲームの本番反映は明示承認後のみ。
+- GitHub Pagesは公開サイトであり、個人専用アクセス制御ではない。
+
+## 開発資料
+- [AGENTS.md](AGENTS.md)：開発遵守事項・承認条件
+- [CHANGELOG.md](CHANGELOG.md)：変更履歴
+- [要件](docs/REQUIREMENTS.md) / [ゲーム仕様](docs/GAME_RULES.md)
+- [システム設計](docs/ARCHITECTURE.md) / [CPU設計](docs/CPU_ENGINE.md)
+- [研究記録](docs/RESEARCH_LOG.md) / [研究データ](research/results/2026-12-06-baseline.json)
+- [決定・承認履歴](docs/DECISIONS.md) / [進捗・計画](docs/ROADMAP.md)
+- [公開・運用](docs/DEPLOYMENT.md)
+- [研究コードの説明](research/README.md) / [取り込み方式案](research/integration-plan.md) / [WASM研究](research/wasm/README.md)
+
+## 引き継ぎ
+まず AGENTS.md と ROADMAP.md を読み、DECISIONS.md で承認状況を確認する。
+最新の実装と文書が矛盾するときは、実装・検証結果を確認して明示的に訂正する。
