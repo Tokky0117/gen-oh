@@ -67,6 +67,7 @@ async function run(browserType,origin,name){
   assert(await page.evaluate(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function'));
   const loadedVersion=await page.locator('#appVersion').textContent(),loadedBuild=await page.locator('#appBuild').textContent();
   assert.match(loadedVersion,/^v\d+\.\d+\.\d+ TEST$/);assert.match(loadedBuild,/^[a-f0-9]{12}$/);
+  await page.locator('#appInfo summary').click();
   assert(await page.locator('#checkUpdate').isVisible());
   await page.click('#checkUpdate');
   await page.waitForURL('**/arena.html',{timeout:30000});
@@ -108,6 +109,12 @@ async function run(browserType,origin,name){
    return {additionalCpuTurns:3,undo:true,restart:true};
   }
   assert(await page.evaluate(()=>mode==='genoh'&&rules.max===100&&rules.recovery===3&&rules.initial===0&&rules.cost===40&&rules.mpValue===4&&s.mp[0]===3));
+  for(const width of [320,390,430]){
+   await page.setViewportSize({width,height:844});
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelectorAll('#board button').length===81&&document.querySelector('#human [role=meter]').getAttribute('aria-valuenow')==='3'));
+  }
+  await page.setViewportSize({width:390,height:844});
+  assert(await page.locator('#magic').isDisabled());
   await page.selectOption('#mode','genoh_magic');
   assert(await page.evaluate(()=>mode==='genoh_magic'&&rules.max===100&&rules.recovery===10&&s.mp[0]===10));
   await page.locator('#settings summary').click();await page.fill('#max','120');await page.fill('#recovery','12');await page.click('#apply');
@@ -115,6 +122,8 @@ async function run(browserType,origin,name){
   await page.selectOption('#mode','genoh_magic');assert(await page.evaluate(()=>rules.max===120&&rules.recovery===12));
   await page.selectOption('#mode','normal');
   assert(await page.evaluate(()=>rules.max===0&&s.mp.every(n=>n===0)&&document.querySelector('#magic').hidden));
+  assert.equal(await page.locator('#human [role=meter]').count(),0);
+  assert(await page.locator('#magic').isHidden());
   assert.equal(await page.locator('#depth').inputValue(),'12');
   const normal=await move(page);assert.equal(normal.mode,'normal');assert.equal(normal.magicEvaluated,0);assert.equal(normal.nodes,1);assert(normal.alternatives.length>=1);
   assert.equal(normal.strengthLevel,12);assert.equal(normal.search.budgetMs,6000);assert.equal(normal.search.skill,20);assert.equal(normal.search.hashMiB,1);assert.equal(normal.search.multiPV,1);assert(normal.search.depth>0&&normal.search.nodes>0);
@@ -128,6 +137,11 @@ async function run(browserType,origin,name){
   assert(onlineDialogs.some(d=>d.type==='confirm'&&d.message.includes('対戦形式')),'Online mode confirmation missing');
   await page.locator('#settings summary').click();
   await page.fill('#initial','40');await page.selectOption('#depth','4');await page.click('#apply');
+  assert(await page.locator('#magic').isEnabled());
+  await page.click('#magic');
+  assert((await page.locator('#board .magic').count())>0);
+  await page.click('#magic');
+  assert.equal(await page.locator('#board .magic').count(),0);
   const genoh=await move(page);assert.equal(genoh.mode,'genoh');assert(genoh.magicEvaluated>0&&genoh.nodes>1);
   for(const row of genoh.allCandidates.filter(x=>x.kind==='magic'))assert(Math.abs(row.branches.reduce((n,x)=>n+x.probability,0)-1)<1e-9);
   const genohRegression=await exerciseTurns(page,'genoh');
