@@ -1,0 +1,770 @@
+{
+  "device": "iPhone",
+  "browser": "Safari",
+  "model_sha256": "5aca018c6b09ffc5d34c5e28d5f490d5407e2361e1a1997acec830da08a9c44a",
+  "fixture_run": "https://github.com/Tokky0117/gen-oh/actions/runs/47591182021",
+  "hidden_during_run": false,
+  "reference": {
+    "teacher": "Fairy-Stockfish 14 LB classical",
+    "depth": 8
+  },
+  "summary": {
+    "50": {
+      "n": 12,
+      "median_response_ms": 50,
+      "p95_response_ms": 50,
+      "median_engine_ms": 50,
+      "p95_engine_ms": 50,
+      "depth_counts": {
+        "1": 5,
+        "2": 7
+      },
+      "numeric_pairs": 12,
+      "large_loss": 2,
+      "new_mate_against": 0,
+      "missed_mate": 0
+    },
+    "200": {
+      "n": 12,
+      "median_response_ms": 200,
+      "p95_response_ms": 201,
+      "median_engine_ms": 200,
+      "p95_engine_ms": 200,
+      "depth_counts": {
+        "1": 1,
+        "2": 8,
+        "3": 3
+      },
+      "numeric_pairs": 12,
+      "large_loss": 1,
+      "new_mate_against": 0,
+      "missed_mate": 0
+    },
+    "500": {
+      "n": 12,
+      "median_response_ms": 500,
+      "p95_response_ms": 500,
+      "median_engine_ms": 500,
+      "p95_engine_ms": 500,
+      "depth_counts": {
+        "2": 7,
+        "3": 3,
+        "4": 2
+      },
+      "numeric_pairs": 12,
+      "large_loss": 1,
+      "new_mate_against": 0,
+      "missed_mate": 0
+    }
+  },
+  "positions": [
+    {
+      "position": 1,
+      "reference": {
+        "move": "2g2h+",
+        "depth": 8,
+        "type": "cp",
+        "score": -846
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 2,
+          "move": "2g2h+",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "2g2h+",
+            "depth": 8,
+            "type": "cp",
+            "score": -846
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 2,
+          "move": "2g2h+",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "2g2h+",
+            "depth": 8,
+            "type": "cp",
+            "score": -846
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 3,
+          "move": "2g2h+",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "2g2h+",
+            "depth": 8,
+            "type": "cp",
+            "score": -846
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "reference": {
+        "move": "B*8i",
+        "depth": 8,
+        "type": "cp",
+        "score": -840
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 2,
+          "move": "B*3d",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "B*3d",
+            "depth": 8,
+            "type": "cp",
+            "score": -307
+          },
+          "loss_cp": 533,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 2,
+          "move": "B*3d",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "B*3d",
+            "depth": 8,
+            "type": "cp",
+            "score": -307
+          },
+          "loss_cp": 533,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 2,
+          "move": "B*3d",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "B*3d",
+            "depth": 8,
+            "type": "cp",
+            "score": -307
+          },
+          "loss_cp": 533,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 3,
+      "reference": {
+        "move": "7i9g",
+        "depth": 8,
+        "type": "cp",
+        "score": 215
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 2,
+          "move": "4h3i",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "4h3i",
+            "depth": 8,
+            "type": "cp",
+            "score": 169
+          },
+          "loss_cp": 46,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 3,
+          "move": "7i9g",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "7i9g",
+            "depth": 8,
+            "type": "cp",
+            "score": 215
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 4,
+          "move": "2f2e",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "2f2e",
+            "depth": 8,
+            "type": "cp",
+            "score": 207
+          },
+          "loss_cp": 8,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 4,
+      "reference": {
+        "move": "3a2b",
+        "depth": 8,
+        "type": "cp",
+        "score": -38
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 2,
+          "move": "3a2b",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "3a2b",
+            "depth": 8,
+            "type": "cp",
+            "score": -38
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 3,
+          "move": "3a2b",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "3a2b",
+            "depth": 8,
+            "type": "cp",
+            "score": -38
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 3,
+          "move": "3a2b",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "3a2b",
+            "depth": 8,
+            "type": "cp",
+            "score": -38
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 5,
+      "reference": {
+        "move": "6b2b",
+        "depth": 8,
+        "type": "cp",
+        "score": 53
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 2,
+          "move": "3a2b",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "3a2b",
+            "depth": 8,
+            "type": "cp",
+            "score": 15
+          },
+          "loss_cp": -38,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 2,
+          "move": "3a2b",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "3a2b",
+            "depth": 8,
+            "type": "cp",
+            "score": 15
+          },
+          "loss_cp": -38,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 3,
+          "move": "3a2b",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "3a2b",
+            "depth": 8,
+            "type": "cp",
+            "score": 15
+          },
+          "loss_cp": -38,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 6,
+      "reference": {
+        "move": "P*4g",
+        "depth": 8,
+        "type": "cp",
+        "score": -945
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 1,
+          "move": "B*7f",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "B*7f",
+            "depth": 8,
+            "type": "cp",
+            "score": -1446
+          },
+          "loss_cp": 501,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 2,
+          "move": "B*8c",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "B*8c",
+            "depth": 8,
+            "type": "cp",
+            "score": -1146
+          },
+          "loss_cp": 201,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 2,
+          "move": "B*8c",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "B*8c",
+            "depth": 8,
+            "type": "cp",
+            "score": -1146
+          },
+          "loss_cp": 201,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 7,
+      "reference": {
+        "move": "2b3a",
+        "depth": 8,
+        "type": "cp",
+        "score": -153
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 2,
+          "move": "8c8d",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "8c8d",
+            "depth": 8,
+            "type": "cp",
+            "score": -76
+          },
+          "loss_cp": 77,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 3,
+          "move": "8c8d",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "8c8d",
+            "depth": 8,
+            "type": "cp",
+            "score": -76
+          },
+          "loss_cp": 77,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 4,
+          "move": "8c8d",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "8c8d",
+            "depth": 8,
+            "type": "cp",
+            "score": -76
+          },
+          "loss_cp": 77,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 8,
+      "reference": {
+        "move": "6e5f",
+        "depth": 8,
+        "type": "cp",
+        "score": -274
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 1,
+          "move": "6e5f",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "6e5f",
+            "depth": 8,
+            "type": "cp",
+            "score": -274
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 1,
+          "move": "P*6c",
+          "response_ms": 201,
+          "engine_ms": 200,
+          "forced": {
+            "move": "P*6c",
+            "depth": 8,
+            "type": "cp",
+            "score": -284
+          },
+          "loss_cp": 10,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 2,
+          "move": "6e5f",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "6e5f",
+            "depth": 8,
+            "type": "cp",
+            "score": -274
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 9,
+      "reference": {
+        "move": "4g3h",
+        "depth": 8,
+        "type": "cp",
+        "score": -1338
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 1,
+          "move": "4g3h",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "4g3h",
+            "depth": 8,
+            "type": "cp",
+            "score": -1338
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 2,
+          "move": "4g3h",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "4g3h",
+            "depth": 8,
+            "type": "cp",
+            "score": -1338
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 2,
+          "move": "4g3h",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "4g3h",
+            "depth": 8,
+            "type": "cp",
+            "score": -1338
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 10,
+      "reference": {
+        "move": "4f1i+",
+        "depth": 8,
+        "type": "cp",
+        "score": 398
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 1,
+          "move": "4f1i+",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "4f1i+",
+            "depth": 8,
+            "type": "cp",
+            "score": 398
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 2,
+          "move": "4f1i+",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "4f1i+",
+            "depth": 8,
+            "type": "cp",
+            "score": 398
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 2,
+          "move": "4f1i+",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "4f1i+",
+            "depth": 8,
+            "type": "cp",
+            "score": 398
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 11,
+      "reference": {
+        "move": "4i5i",
+        "depth": 8,
+        "type": "cp",
+        "score": 1471
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 2,
+          "move": "4i5i",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "4i5i",
+            "depth": 8,
+            "type": "cp",
+            "score": 1471
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 2,
+          "move": "4i5i",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "4i5i",
+            "depth": 8,
+            "type": "cp",
+            "score": 1471
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 2,
+          "move": "4i5i",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "4i5i",
+            "depth": 8,
+            "type": "cp",
+            "score": 1471
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    {
+      "position": 12,
+      "reference": {
+        "move": "1e5e",
+        "depth": 8,
+        "type": "cp",
+        "score": -1507
+      },
+      "picks": [
+        {
+          "budget_ms": 50,
+          "depth": 1,
+          "move": "1e5e",
+          "response_ms": 50,
+          "engine_ms": 50,
+          "forced": {
+            "move": "1e5e",
+            "depth": 8,
+            "type": "cp",
+            "score": -1507
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 200,
+          "depth": 2,
+          "move": "1e5e",
+          "response_ms": 200,
+          "engine_ms": 200,
+          "forced": {
+            "move": "1e5e",
+            "depth": 8,
+            "type": "cp",
+            "score": -1507
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "budget_ms": 500,
+          "depth": 2,
+          "move": "1e5e",
+          "response_ms": 500,
+          "engine_ms": 500,
+          "forced": {
+            "move": "1e5e",
+            "depth": 8,
+            "type": "cp",
+            "score": -1507
+          },
+          "loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    }
+  ]
+}
