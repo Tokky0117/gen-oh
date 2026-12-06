@@ -13,7 +13,7 @@
 ## 開発資料
 - [AGENTS.md](AGENTS.md)：開発遵守事項・承認条件
 - [CHANGELOG.md](CHANGELOG.md)：変更履歴
-- [要件](docs/REQUIREMENTS.md) / [ゲーム仕様](docs/GAME_RULES.md)
+- [要件](docs/REQUIREMENTS.md) / [ゲーム仕様](docs/GAME_RULES.md) / [独自ルール改訂案](docs/GAME_RULES_DRAFT.md)
 - [システム設計](docs/ARCHITECTURE.md) / [CPU設計](docs/CPU_ENGINE.md)
 - [研究記録](docs/RESEARCH_LOG.md) / [研究データ](research/results/2026-12-06-baseline.json)
 - [決定・承認履歴](docs/DECISIONS.md) / [進捗・計画](docs/ROADMAP.md)

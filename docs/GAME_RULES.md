@@ -2,6 +2,7 @@
 
 実装根拠: develop の index.html 内 Shogi エンジン（blob ee7ba20fd45632f88324315dc8a9039ff151e56d）。
 以下は現行動作の記録であり、正式ルールの承認ではない。
+新しいユーザー提示案（未実装）は [GAME_RULES_DRAFT.md](GAME_RULES_DRAFT.md) を参照。
 
 ## 基本
 9×9盤・通常の将棋初期配置。先手がプレイヤー、後手がCPUの対局UI。
