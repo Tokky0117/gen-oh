@@ -18,7 +18,7 @@ echo "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99  $work/fa
 chmod +x "$work/fairy-stockfish"
 
 count=10000
-node research/pretrain/positions.cjs "$count" "$work/positions-$count.jsonl"
+node research/pretrain/positions.cjs "$count" "$work/positions-$count.jsonl" 8
 python3 research/pretrain/label.py "$work/fairy-stockfish" "$work/positions-$count.jsonl" "$work/cache" "$work/labels-$count.jsonl" --count "$count" --workers 8
 OPENBLAS_NUM_THREADS=2 python3 research/pretrain/train.py "$work/labels-$count.jsonl" "$work/model-$count.json" "$work/report-$count.json" "$work/fairy-stockfish"
 node research/pretrain/probe.cjs "$work/labels-$count.jsonl" "$work/model-$count.json" "$work/report-$count.json"
@@ -27,3 +27,4 @@ node research/pretrain/probe.cjs "$work/labels-$count.jsonl" "$work/model-$count
 再開時は同一ブロックを利用するため、1つの作業ディレクトリで段階を順に実行する。局面数は教師に提示した盤面数で、両ラベルが揃う学習件数は集計を参照。学習済みパラメータと集計を Git に保存する。
 
 - 1万局面の[モデル](models/10k.json)と[実測結果](../results/pretrain-10k.json)
+- 10万局面の[モデル](models/100k.json)と[実測結果](../results/pretrain-100k.json)

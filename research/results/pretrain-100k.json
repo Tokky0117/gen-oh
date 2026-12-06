@@ -1,0 +1,110 @@
+{
+  "positions": 100000,
+  "counts": {
+    "train": 80052,
+    "train_in_check": 3517,
+    "train_search_cp": 76023,
+    "train_paired": 72583,
+    "train_search_mate": 4029,
+    "validation": 19948,
+    "validation_in_check": 847,
+    "validation_search_cp": 19046,
+    "validation_paired": 18218,
+    "validation_search_mate": 902,
+    "reference_cp": 482,
+    "reference_mate": 18
+  },
+  "games": {
+    "train": 2690,
+    "validation": 672
+  },
+  "teacher": {
+    "version": "Fairy-Stockfish 14 LB classical",
+    "sha256": "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99",
+    "hash_mb": 1,
+    "threads": 1,
+    "search_depth": 4,
+    "reference_depth": 6
+  },
+  "paired_validation": {
+    "teacher_search_vs_static": {
+      "n": 18218,
+      "mae_cp": 602.428,
+      "rmse_cp": 855.643,
+      "sign_agreement": 0.8409
+    },
+    "search_minus_static_mean_cp": -1.507,
+    "absolute_shift_p90_cp": 1445.3,
+    "fit_to_own_label": {
+      "static": {
+        "n": 18218,
+        "mae_cp": 364.986,
+        "rmse_cp": 530.741,
+        "sign_agreement": 0.9004
+      },
+      "search": {
+        "n": 18218,
+        "mae_cp": 578.648,
+        "rmse_cp": 768.717,
+        "sign_agreement": 0.8413
+      }
+    }
+  },
+  "comparison_against_depth_6": {
+    "teacher_labels": {
+      "static": {
+        "n": 469,
+        "mae_cp": 588.674,
+        "rmse_cp": 856.916,
+        "sign_agreement": 0.8657
+      },
+      "search": {
+        "n": 469,
+        "mae_cp": 207.156,
+        "rmse_cp": 322.966,
+        "sign_agreement": 0.9531
+      }
+    },
+    "models": {
+      "static": {
+        "n": 469,
+        "mae_cp": 651.901,
+        "rmse_cp": 967.591,
+        "sign_agreement": 0.8145
+      },
+      "search": {
+        "n": 469,
+        "mae_cp": 571.093,
+        "rmse_cp": 782.438,
+        "sign_agreement": 0.8465
+      }
+    }
+  },
+  "genoh_search": {
+    "n": 128,
+    "depth": 2,
+    "normal_width": 4,
+    "magic_width": 2,
+    "terminal_score": 10000,
+    "mp_score_weight": 0,
+    "same_action": 106,
+    "vs_teacher_depth_6": {
+      "static": {
+        "mae_cp": 527.795,
+        "rmse_cp": 786.075,
+        "sign_agreement": 0.867,
+        "mean_nodes": 219,
+        "magic_actions": 3754,
+        "mean_ms": 24.341
+      },
+      "search": {
+        "mae_cp": 504.596,
+        "rmse_cp": 655.472,
+        "sign_agreement": 0.867,
+        "mean_nodes": 219,
+        "magic_actions": 3754,
+        "mean_ms": 25.545
+      }
+    }
+  }
+}
