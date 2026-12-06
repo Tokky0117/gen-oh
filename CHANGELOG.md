@@ -143,3 +143,7 @@
 
 ## 2026-12-06 — 統合版配布前のオフライン検証追加
 - 既存統合CIのソース候補再構築・取得成功を確認。統合版の配信元切断後の両モードCPU応手テストを追加（新CI未実行）。GPL配布ゲート、main、自作AI資産は変更なし。詳細は docs/HANDOFF.md。
+
+## 上流WASM再構築検証の追加（2026-12-06）
+- 固定版ソースtar.gzをEmscripten 2.0.26のDocker環境で直接ビルドする `research/wasm/rebuild-upstream.sh` を追加。npm版の実行時ID（upstream空欄）に合わせ、git情報を明示。SIMDあり・embedded_nnue=no、上流コード改造なし。
+- 独立CIでnpm配布物5ファイルのSHA-256・サイズ一致を記録し、再ビルドWASMの28局面をChromium/WebKitで検証する。ハッシュ不一致を成功と解釈しない（動作試験と別に報告）。新CI結果未確認。GitHub Pagesへの配信処理は変更しない。

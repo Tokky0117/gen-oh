@@ -62,3 +62,7 @@
 - 開始時 develop `6869ad7803f6de317b345930987885a6d4c24ad9`、main `cda6025b8981d0752246ac40400d3706e8e6dbc7`。CI [47612531613](https://github.com/Tokky0117/gen-oh/actions/runs/47612531613) 全工程成功。Chromium/WebKitとも通常1回、幻王19魔法候補・105評価、1255ms/2680ms、再生成12ファイル照合・両ソースアーカイブ取得成功。公開CI [47612531577](https://github.com/Tokky0117/gen-oh/actions/runs/47612531577) は従来試作（WASM未配信）。
 - 統合版の配信元切断後、新規ページで通常・幻王それぞれのCPU応手を確認するテストを追加。Chromiumはブラウザofflineも併用、WebKitは配信元切断のみ。新試験はコミット時点で未実行。実機・完全対局も未確認。
 - 上流固定版の Copying.txt §§1,5,6(d)、README、Makefile、docker-compose、CI、package.json を確認。対応ソース同等アクセス・無償提供・著作権とライセンス維持が必要。直接JS連携のGPL適用範囲は別ファイルだけでは確定できず、配布対象のUI・ルール・戦略・接続・ビルドをGPLv3で許諾する安全側の方針を提案（未承認）。上流WASMの独立再コンパイル未検証。配布ゲート維持。
+
+## 上流WASM再構築検証の追加（2026-12-06）
+- 固定版ソースtar.gzをEmscripten 2.0.26のDocker環境で直接ビルドする `research/wasm/rebuild-upstream.sh` を追加。npm版の実行時ID（upstream空欄）に合わせ、git情報を明示。SIMDあり・embedded_nnue=no、上流コード改造なし。
+- 独立CIでnpm配布物5ファイルのSHA-256・サイズ一致を記録し、再ビルドWASMの28局面をChromium/WebKitで検証する。ハッシュ不一致を成功と解釈しない（動作試験と別に報告）。新CI結果未確認。GitHub Pagesへの配信処理は変更しない。

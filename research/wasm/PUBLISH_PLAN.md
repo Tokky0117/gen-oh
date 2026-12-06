@@ -53,3 +53,7 @@ D18統合試験版: genoh-stage.cjsで既存幻王UIの通常将棋/幻王選択
 
 ## 2026-12-06 引き継ぎ再確認
 固定上流の [Copying.txt](https://github.com/fairy-stockfish/fairy-stockfish.wasm/blob/b2e693ef1e111233ce3fb40685921708b3276ed6/Copying.txt) §§1,5,6(d)、[Makefile](https://github.com/fairy-stockfish/fairy-stockfish.wasm/blob/b2e693ef1e111233ce3fb40685921708b3276ed6/src/emscripten/Makefile)、[CI](https://github.com/fairy-stockfish/fairy-stockfish.wasm/blob/b2e693ef1e111233ce3fb40685921708b3276ed6/.github/workflows/ci.yml) を直接取得。npm公開用ビルドは Emscripten 2.0.26、ARCH=wasm、embedded_nnue=no、既定wasm_simd=yes。EM_COMMIT/EM_UPSTREAMはgitメタデータに依存するため、tarからのコンパイルでは明示指定や取得手順の記載が必要。配布対象のバイナリとの同一性は未検証。統合版の配布候補ソース再生成と取得はCI 47612531613で成功。独自コードへのGPLv3適用許諾と対応ソース完全性の確認までは公開しない。
+
+## 上流WASM再構築検証の追加（2026-12-06）
+- 固定版ソースtar.gzをEmscripten 2.0.26のDocker環境で直接ビルドする `research/wasm/rebuild-upstream.sh` を追加。npm版の実行時ID（upstream空欄）に合わせ、git情報を明示。SIMDあり・embedded_nnue=no、上流コード改造なし。
+- 独立CIでnpm配布物5ファイルのSHA-256・サイズ一致を記録し、再ビルドWASMの28局面をChromium/WebKitで検証する。ハッシュ不一致を成功と解釈しない（動作試験と別に報告）。新CI結果未確認。GitHub Pagesへの配信処理は変更しない。

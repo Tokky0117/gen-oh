@@ -1,0 +1,42 @@
+name: Fairy-Stockfish source rebuild
+on:
+  push:
+    branches: [develop]
+    paths: ['research/wasm/rebuild-upstream.sh', '.github/workflows/fairy-source-rebuild.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download pinned source archive
+        run: curl -fL --retry 2 -o /tmp/teacher-source.tar.gz https://github.com/fairy-stockfish/fairy-stockfish.wasm/archive/b2e693ef1e111233ce3fb40685921708b3276ed6.tar.gz
+      - name: Compile upstream source and compare package hashes
+        run: bash research/wasm/rebuild-upstream.sh /tmp/teacher-source.tar.gz /tmp/rebuilt-fairy
+      - name: Install browser harness
+        run: |
+          cd research/wasm
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Evaluate fixed positions using the rebuilt engine
+        run: |
+          node research/fixtures.cjs /tmp/fixtures.json
+          node research/wasm/probe.cjs /tmp/rebuilt-fairy /tmp/fixtures.json /tmp/rebuilt-fairy-probe.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-rebuild-reports
+          path: |
+            /tmp/rebuilt-fairy/rebuild-report.json
+            /tmp/rebuilt-fairy/source-sha256.txt
+            /tmp/rebuilt-fairy-probe.json
+          if-no-files-found: warn
