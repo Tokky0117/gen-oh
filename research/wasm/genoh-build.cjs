@@ -29,13 +29,14 @@ function build({template,serializer,strategy,bridge}=getInputs()){
  rep('let rules={...E.DEFAULT},s=E.initial(rules)','let mode="genoh",strengths={normal:12,genoh:8},genohRules={...E.DEFAULT,depth:8},rules={...genohRules},s=E.initial(rules)');
  rep('function getActions(){acts=E.legal(s,rules);ended=acts.length?null:E.check(s.board,s.turn)?-s.turn:0;}','function getActions(){acts=E.legal(s,rules);ended=acts.length?null:mode==="normal"?-s.turn:E.check(s.board,s.turn)?-s.turn:0;if(mode==="normal"&&ended===null){const same=history.filter(n=>E.key(n)===E.key(s));if(same.length>=4){const cycle=history.filter(n=>n.ply>same[0].ply);const checkers=[1,-1].filter(side=>cycle.filter(n=>n.turn===-side).every(n=>E.check(n.board,n.turn)));ended=checkers.length===1?-checkers[0]:0;acts=[];}}}');
  rep('function render(){displayPlayer(\'enemy\',-1);displayPlayer(\'human\',1);','function render(){displayPlayer(\'enemy\',-1);displayPlayer(\'human\',1);document.querySelectorAll(".mp").forEach(el=>el.style.display=mode==="normal"?"none":"");$("magic").hidden=mode==="normal";$("magicHint").hidden=mode==="normal";$("depth").disabled=busy;updateStrengthHint();');
+ rep('<main>','<section id="isolationProblem" hidden style="max-width:540px;margin:auto;padding:24px 14px"><h1>CPUの起動準備が必要です</h1><p id="isolationMessage" role="status"></p><p><a href="./index.html?repair=1" class="btn primary">起動環境を再確認</a></p><p class="hint">Safariで直接開いてください。ホーム画面からの起動で失敗する場合はSafariで確認してください。</p><p id="isolationDetails" class="hint"></p></section><main>');
  rep('引き分け（合法手なし）','引き分け');
  cut("$('decision').textContent=decision?",'function clickSquare(',"$('decision').textContent=showDecision(decision);}\n");
  rep('/*__GENOH_CPU_BRIDGE__*/',bridge);
  rep("function reset(){cancelCPU();s=E.initial(rules);","function reset(){cancelCPU();if($('promotion').open)$('promotion').close();s=E.initial(rules);");
  cut("$('apply').onclick=()=>{","$('export').onclick=", "$('mode').onchange=changeMode;$('depth').onchange=changeStrength;$('apply').onclick=applySettings;");
  rep("version:'0.2',rules,records,finalState:s","version:'fairy-integration-test',mode,rules,records,finalState:s");
- rep("reset();if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});","reset();");
+ rep("reset();if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});","prepareGame();");
  assert(!template.includes('Shogi.choose(')&&!template.includes('function choose(s,r=DEFAULT)'));
  return template;
 }

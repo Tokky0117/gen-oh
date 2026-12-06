@@ -1,6 +1,23 @@
+// Check isolation before the first player move, not after the player commits.
+function engineEnvironmentReady(){return globalThis.crossOriginIsolated===true&&typeof SharedArrayBuffer==='function';}
+function prepareGame(){
+ if(engineEnvironmentReady()){
+  if(new URL(location.href).searchParams.has('repair'))window.history.replaceState(null,'',location.pathname);
+  reset();return;
+ }
+ const main=document.querySelector('main');main.hidden=true;
+ const panel=$('isolationProblem');panel.hidden=false;
+ const controller=navigator.serviceWorker?.controller?.scriptURL||'なし';
+ $('isolationDetails').textContent='分離: '+String(globalThis.crossOriginIsolated)+' / 共有メモリ: '+typeof SharedArrayBuffer+' / SW: '+controller+' / ホーム画面: '+String(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
+ const canRepair=globalThis.isSecureContext&&navigator.serviceWorker;
+ const attempted=new URL(location.href).searchParams.has('repair');
+ $('isolationMessage').textContent=canRepair&&!attempted?'起動環境を再確認しています。':'この起動環境では共有メモリが利用できません。';
+ if(canRepair&&!attempted)location.replace('./index.html?repair=1');
+}
 let fairy=null;
 function cancelCPU(){generation++;if(fairy){fairy.close();fairy=null;}busy=false;}
 async function startCPU(){
+ if(!engineEnvironmentReady()){$('status').textContent='共有メモリを利用できません。Safariで起動し直してください。';return;}
  busy=true;render();const token=++generation;
  try{
   if(!fairy)fairy=new BrowserTeacher(()=>Stockfish(),{hash:1});

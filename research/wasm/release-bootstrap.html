@@ -14,17 +14,24 @@ async function run(){
  retry.hidden=true;
  try{
   if(!isSecureContext||!navigator.serviceWorker)throw Error('Service Workerを利用できません');
-  const scope=new URL('./',location.href),expected=new URL('sw.js',scope).href;
+  const scope=new URL('./',location.href),expected=new URL('sw.js',scope).href,repair=new URL(location.href).searchParams.has('repair');
+  const target=new URL('arena.html',scope);if(repair)target.searchParams.set('repair','1');
   // A previously installed worker can serve this entry offline; registering again may require network.
-  if(navigator.serviceWorker.controller?.scriptURL===expected){location.replace(new URL('arena.html',scope).href);return;}
+  if(navigator.serviceWorker.controller?.scriptURL===expected&&!repair){location.replace(target.href);return;}
+  // Re-register only the scoped engine worker when the arena requests repair.
+  // Never unregister or clear origin-wide data; an offline active worker is still usable.
+  if(repair&&navigator.serviceWorker.controller?.scriptURL===expected){
+   try{const reg=await timeout(navigator.serviceWorker.getRegistration(scope.href));if(reg&&navigator.onLine)await timeout(reg.update());}catch(e){}
+   location.replace(target.href);return;
+  }
   const reg=await timeout(navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}));
   if(reg.scope!==scope.href)throw Error('Service Worker scope mismatch');
   await timeout(new Promise(resolve=>{
    const check=()=>{if(navigator.serviceWorker.controller?.scriptURL===expected){navigator.serviceWorker.removeEventListener('controllerchange',check);resolve();}};
    navigator.serviceWorker.addEventListener('controllerchange',check);check();
   }));
-  location.replace(new URL('arena.html',scope).href);
- }catch(e){status.textContent='教師AIを準備できません: '+e.message;retry.hidden=false;}
+  location.replace(target.href);
+ }catch(e){status.textContent='教師AIを準備できません: '+e.message+'。Safariで直接開いて再試行してください。';retry.hidden=false;}
 }
 retry.onclick=run;run();
 </script></html>

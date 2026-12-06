@@ -14,6 +14,23 @@ const server=http.createServer((req,res)=>{
 async function run(browserType,origin,name){
  const browser=await browserType.launch();
  try{
+  // Direct/bookmarked arena navigation before any SW is installed must self-repair.
+  const directContext=await browser.newContext({viewport:{width:390,height:844}});
+  try{
+   const direct=await directContext.newPage();
+   await direct.goto(origin+prefix+'arena.html',{waitUntil:'domcontentloaded'});
+   await direct.waitForFunction(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function'&&document.querySelectorAll('#board button').length===81,{},{timeout:30000});
+   assert(await direct.locator('#isolationProblem').isHidden());
+   assert(await direct.evaluate(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/teacher-arena/sw.js')));
+  }finally{await directContext.close();}
+  // A browser that cannot install SW must show a bounded failure, not a playable board.
+  const blockedContext=await browser.newContext({serviceWorkers:'block'});
+  try{
+   const blocked=await blockedContext.newPage();
+   await blocked.goto(origin+prefix+'arena.html?repair=1');
+   await blocked.locator('#isolationProblem').waitFor({state:'visible'});
+   assert(await blocked.locator('main').isHidden());assert.equal(await blocked.locator('#board button').count(),0);
+  }finally{await blockedContext.close();}
   const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
   function observe(p,dialogs,phase){
    p.on('dialog',async d=>{dialogs.push({type:d.type(),message:d.message()});await d.accept();});
@@ -136,7 +153,7 @@ async function run(browserType,origin,name){
    offlineGenoh=await move(offline);assert.equal(offlineGenoh.mode,'genoh');assert(offlineGenoh.magicEvaluated>0);
    networkRequests=blockedRequests;
   }finally{blockNetwork=false;if(name==='chromium')await context.setOffline(false);}
-  return {normalRegression,genohRegression,migration,offlineEntry:migration?'existing-test-start-url':'child-index',pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,normalMaxSearch:normal.search,strengthChangePreservesGame:true,offlineStrength:offlineNormal.search,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
+  return {directArenaRepair:true,isolationFailureBlocksGame:true,normalRegression,genohRegression,migration,offlineEntry:migration?'existing-test-start-url':'child-index',pagesDryRun:pages,engineOrigin:manifest.engineOrigin||'npm',originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,normalMaxSearch:normal.search,strengthChangePreservesGame:true,offlineStrength:offlineNormal.search,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
  }finally{blockNetwork=false;legacyPages=false;await browser.close();}
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,report={};
