@@ -57,3 +57,8 @@ D18統合試験版: genoh-stage.cjsで既存幻王UIの通常将棋/幻王選択
 ## 上流WASM再構築検証の追加（2026-12-06）
 - 固定版ソースtar.gzをEmscripten 2.0.26のDocker環境で直接ビルドする `research/wasm/rebuild-upstream.sh` を追加。npm版の実行時ID（upstream空欄）に合わせ、git情報を明示。SIMDあり・embedded_nnue=no、上流コード改造なし。
 - 独立CIでnpm配布物5ファイルのSHA-256・サイズ一致を記録し、再ビルドWASMの28局面をChromium/WebKitで検証する。ハッシュ不一致を成功と解釈しない（動作試験と別に報告）。新CI結果未確認。GitHub Pagesへの配信処理は変更しない。
+
+## 2026-12-06 上流再構築・統合オフライン試験結果と修正
+- [再構築CI 47617103419](https://github.com/Tokky0117/gen-oh/actions/runs/47617103419) 成功。固定tarからEmscripten 2.0.26でコンパイル、Chromium/WebKitのSW分離で各28/28局面、初期第1候補7g7f・92cp。worker/Copying/AUTHORSはnpm版と一致、JS/WASMは不一致（WASM 1,636,299 vs 1,636,293 bytes）。ビット同一性は未達、GPL対応ソースの完全性の判断とは区別。実測ハッシュは [結果JSON](../results/fairy-source-rebuild-first.json) に保存。
+- [統合CI 47617103364](https://github.com/Tokky0117/gen-oh/actions/runs/47617103364) と47617014628はオフライン試験失敗。両ブラウザでnormal !== genoh。新規オフラインページだけconfirmのaccept処理がないためPlaywrightが既定で取り消すと推定。アプリ本体のバグとは未確定。両ページに同じdialog処理、confirmの記録・承認、切替後mode/records/MP/魔法UIの明示検査、失敗スタックを追加。再試験結果未確認。
+- D22のルール改訂記録は維持。main、旧AI、調整ツール、公開配信設定は変更しない。GPL付与の明示許諾は保留し、統合WASMは未配信。

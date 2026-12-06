@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "b2e693ef1e111233ce3fb40685921708b3276ed6",
+  "testedDevelop": "81f186dc736fab2be3919f60fea206a4699af4db",
+  "sourceRebuildRun": 47617103419,
+  "compileSuccess": true,
+  "compiler": "emscripten/emsdk:2.0.26",
+  "embeddedNnue": false,
+  "simd": true,
+  "allIdentical": false,
+  "rebuiltFiles": {
+    "stockfish.js": {
+      "sha256": "ea4551e24f85d5769525135e068146e85a290bbe1a1028c4d1644874bef92753",
+      "bytes": 64273,
+      "identical": false
+    },
+    "stockfish.wasm": {
+      "sha256": "7689e00d12319de4b4d3fcbdb37c72c29cd1a067956c54e4d626bd9ffff4a970",
+      "bytes": 1636299,
+      "identical": false
+    },
+    "stockfish.worker.js": {
+      "sha256": "067be484ac62f728b0dad28496997e5862f3c61f9091f59bb35d9d1b1ed14573",
+      "bytes": 3321,
+      "identical": true
+    },
+    "Copying.txt": {
+      "sha256": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+      "bytes": 35821,
+      "identical": true
+    },
+    "AUTHORS": {
+      "sha256": "55a0a4599358308af8349344d79176469f04119558e85595efe0a39b583cdf00",
+      "bytes": 4950,
+      "identical": true
+    }
+  },
+  "browserProbe": {
+    "chromium": {
+      "swPassed": 28,
+      "total": 28,
+      "bestmove": "7g7f",
+      "value": 92
+    },
+    "webkit": {
+      "swPassed": 28,
+      "total": 28,
+      "bestmove": "7g7f",
+      "value": 92
+    }
+  },
+  "offlineRun": 47617103364,
+  "offlineResult": {
+    "chromium": "normal !== genoh",
+    "webkit": "normal !== genoh"
+  },
+  "suspectedCause": "Playwright auto-dismisses confirm dialogs on the new offline page because only the original online page had a dialog listener.",
+  "fixStatus": "Added matching dialog handlers and explicit mode-reset assertions; new CI not yet verified."
+}

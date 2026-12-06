@@ -14,8 +14,11 @@ async function run(browserType,origin,name){
  const browser=await browserType.launch();
  try{
   const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
-  page.on('dialog',d=>d.accept());
-  page.on('pageerror',e=>console.log('integrated-page-error',String(e)));
+  function observe(p,dialogs,phase){
+   p.on('dialog',async d=>{dialogs.push({type:d.type(),message:d.message()});await d.accept();});
+   p.on('pageerror',e=>console.log('integrated-page-error',name,phase,String(e)));
+  }
+  const onlineDialogs=[],offlineDialogs=[];observe(page,onlineDialogs,'online');
   await page.goto(origin+prefix);await page.waitForURL('**/arena.html',{timeout:20000});
   assert(await page.evaluate(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function'));
   async function move(page){
@@ -28,6 +31,8 @@ async function run(browserType,origin,name){
   assert(await page.evaluate(()=>rules.max===0&&s.mp.every(n=>n===0)&&document.querySelector('#magic').hidden));
   const normal=await move(page);assert.equal(normal.mode,'normal');assert.equal(normal.magicEvaluated,0);assert.equal(normal.nodes,1);assert(normal.alternatives.length===3);
   await page.selectOption('#mode','genoh');
+  await page.waitForFunction(()=>mode==='genoh'&&records.length===0&&rules.max>0&&!document.querySelector('#magic').hidden);
+  assert(onlineDialogs.some(d=>d.type==='confirm'&&d.message.includes('対戦形式')),'Online mode confirmation missing');
   await page.locator('#settings summary').click();
   await page.fill('#cost','1');await page.selectOption('#depth','4');await page.click('#apply');
   const genoh=await move(page);assert.equal(genoh.mode,'genoh');assert(genoh.magicEvaluated>0&&genoh.nodes>1);
@@ -46,22 +51,24 @@ async function run(browserType,origin,name){
   let offlineNormal,offlineGenoh,networkRequests;
   try{
    if(name==='chromium')await context.setOffline(true);
-   const offline=await context.newPage();
+   const offline=await context.newPage();observe(offline,offlineDialogs,'offline');
    await offline.goto(origin+prefix+'index.html',{waitUntil:'domcontentloaded',timeout:20000});
    await offline.waitForURL('**/arena.html',{timeout:20000});
    await offline.waitForFunction(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function');
    await offline.selectOption('#mode','normal');offlineNormal=await move(offline);
    assert.equal(offlineNormal.mode,'normal');assert.equal(offlineNormal.magicEvaluated,0);
    await offline.selectOption('#mode','genoh');
+   await offline.waitForFunction(()=>mode==='genoh'&&records.length===0&&rules.max>0&&!document.querySelector('#magic').hidden);
+   assert(offlineDialogs.some(d=>d.type==='confirm'&&d.message.includes('対戦形式')),'Offline mode confirmation missing');
    await offline.locator('#settings summary').click();await offline.fill('#cost','1');await offline.selectOption('#depth','4');await offline.click('#apply');
    offlineGenoh=await move(offline);assert.equal(offlineGenoh.mode,'genoh');assert(offlineGenoh.magicEvaluated>0);
    networkRequests=blockedRequests;
   }finally{blockNetwork=false;if(name==='chromium')await context.setOffline(false);}
-  return {originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
+  return {originUnavailable:true,browserOfflineEmulation:name==='chromium',offlineNormalMove:offlineNormal.action,offlineGenohMove:offlineGenoh.action,offlineMagicCalls:offlineGenoh.nodes,onlineDialogs,offlineDialogs,blockedNetworkRequests:networkRequests,cachedAssets:cached.length,pass:true,normalCalls:normal.nodes,normalMove:normal.action,magicActions:genoh.magicEvaluated,magicCalls:genoh.nodes,genohMove:genoh.action,genohMs:genoh.ms,sourceArchivesVerified:true,verifiedRebuiltFiles:manifest.verifiedRebuiltFiles};
  }finally{blockNetwork=false;await browser.close();}
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,report={};
- try{for(const [name,b] of [['chromium',chromium],['webkit',webkit]]){try{report[name]=await run(b,origin,name);}catch(e){report[name]={pass:false,error:String(e)};}console.log('integrated-test',name,JSON.stringify(report[name]));}}
+ try{for(const [name,b] of [['chromium',chromium],['webkit',webkit]]){try{report[name]=await run(b,origin,name);}catch(e){report[name]={pass:false,error:String(e),stack:e.stack};}console.log('integrated-test',name,JSON.stringify(report[name]));}}
  finally{server.close();fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');fs.rmSync(root,{recursive:true,force:true});}
  if(!Object.values(report).every(x=>x.pass))process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});
