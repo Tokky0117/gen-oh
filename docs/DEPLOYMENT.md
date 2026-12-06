@@ -27,3 +27,5 @@ develop へコミット → Actions の Publish GEN-OH を確認 → 試作URL�
 
 ## 独立した変身確率調整ツール（2026-12-06）
 専用ブランチ [transform-tool](https://github.com/Tokky0117/gen-oh/tree/transform-tool)。公開URL: https://tokky0117.github.io/gen-oh/tools/transform/ 。共通Pagesワークフローでmain/develop/transform-toolを取得し、ツールの確率テスト後に別パスへコピーする。ゲームのindex.htmlと本番公開ゲートは変更しない。試作のCPUレイテンシ計測ページも存在する場合は全公開で維持する。ツールの初期値はHTML修正版と同じ暫定値。盤面の合法性は手動NG指定。実機確認は未実施。
+
+専用ブランチの直接Pagesデプロイは失敗したため、専用ブランチの検証ワークフロー成功を契機に既定ブランチmainのPublish GEN-OHをworkflow_runで起動する。Pages環境の保護設定は変更しない。
