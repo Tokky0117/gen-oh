@@ -1,0 +1,19 @@
+GEN-OH integrated development edition
+Copyright (C) 2026 GEN-OH contributors
+
+SPDX-License-Identifier: GPL-3.0-only
+
+The original GEN-OH code included in this integrated edition is free software:
+you can redistribute it and/or modify it under the terms of the GNU General
+Public License as published by the Free Software Foundation, version 3.
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See Copying.txt for the full license.
+
+Scope: distributed integrated UI, rules, SFEN conversion, magic/MP strategy,
+engine interface, launcher and service workers, and associated build scripts.
+Fairy-Stockfish retains its upstream copyright, notices and GPL terms.
+Original upstream source is not modified; engine rebuilt with Emscripten
+2.0.26, SIMD enabled, embedded NNUE disabled. Integration changes dated
+2026-12-06. No blanket license grant for the rest of the repository,
+including separately distributed legacy AI/models/data and transform tool.
