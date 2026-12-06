@@ -1,12 +1,18 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-function buildPrimary(){
- const game=read('index.html').match(/<script\b[^>]*\bid=["']engine["'][^>]*>([\s\S]*?)<\/script>/i)?.[1];
- const serializer=read('research/pretrain/positions.cjs').match(/(const pieces = [\s\S]*?)\nfunction randomFor\(/)?.[1];assert(game&&serializer);
- const worker=[game,serializer,read('research/wasm/primary-worker.js')].join('\n');
+function getInputs(){
+ const original=read('index.html').match(/<script\b[^>]*\bid=["']engine["'][^>]*>([\s\S]*?)<\/script>/i)?.[1];
+ const serializer=read('research/pretrain/positions.cjs').match(/(const pieces = [\s\S]*?)\nfunction randomFor\(/)?.[1];assert(original&&serializer);
+ // Remove unused legacy evaluation and search from this generated page only.
+ const game=original.replace(/const VALUES=\[[\s\S]*?(?=function label\()/, '').replace('outcomes,evaluate,choose,label','outcomes,label');
+ assert(game!==original&&!game.includes('function choose(')&&!game.includes('function evaluate(')&&!game.includes('function ranked('));
+ return {game,serializer,worker:read('research/wasm/primary-worker.js'),html:read('research/shogi/arena/index.html')};
+}
+function buildPrimary(inputs=getInputs()){
+ const {game,serializer,worker:workerScript,html}=inputs;
+ const worker=[game,serializer,workerScript].join('\n');
  const safe=x=>JSON.stringify(x).replace(/</g,'\\u003c');
- const html=read('research/shogi/arena/index.html');
  const replace=(s,a,b)=>{assert(s.includes(a),a);return s.replace(a,()=>b);};
  let page=html;
  for(const [a,b] of [
@@ -26,4 +32,9 @@ function buildPrimary(){
  ])page=replace(page,a,b);
  return page;
 }
-module.exports={buildPrimary};
+module.exports={buildPrimary,getInputs};
+if(require.main===module){
+ const dir=process.argv[2],output=process.argv[3];assert(dir&&output,'Usage: primary-build.cjs SOURCE_DIR OUTPUT');
+ const inputs=Object.fromEntries([['game','rules.js'],['serializer','sfen.js'],['worker','primary-worker.js'],['html','arena-template.html']].map(([k,p])=>[k,fs.readFileSync(path.join(dir,p),'utf8')]));
+ fs.writeFileSync(output,buildPrimary(inputs));
+}

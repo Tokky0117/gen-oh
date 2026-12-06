@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const {chromium,webkit}=require('playwright');
 const {initial,advance,legal,usi}=require('../shogi/engine.cjs');
 const manifest=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),output=process.argv[3],root=manifest.root;
-assert.equal(manifest.publicReleaseApproved,false);assert.equal(manifest.mode,'primary');
+assert.equal(manifest.publicReleaseApproved,false);assert.equal(manifest.mode,'primary');assert.equal(manifest.sourceCandidateRebuild,true);
 const prefix='/test/teacher-arena/';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.wasm':'application/wasm','.gz':'application/gzip','.txt':'text/plain'};
 let blockNetwork=false,blockedRequests=0;
@@ -16,11 +16,12 @@ const server=http.createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'text/plain','Cache-Control':'no-store'});
  fs.createReadStream(file).pipe(res);
 });
-const report={packageVerified:manifest.packageVerified,sourceSha256:manifest.sourceSha256,sourceBytes:manifest.sourceBytes,sourceEntryCount:manifest.sourceEntryCount,tests:{}};
+const report={sourceCandidateRebuild:manifest.sourceCandidateRebuild,packageVerified:manifest.packageVerified,sourceSha256:manifest.sourceSha256,sourceBytes:manifest.sourceBytes,sourceEntryCount:manifest.sourceEntryCount,tests:{}};
 async function run(browserType,origin,name){
  const browser=await browserType.launch();
  try{
-  const page=await browser.newPage({viewport:{width:390,height:844}});
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  const page=await context.newPage();
   await page.goto(origin+prefix);
   await page.waitForURL('**/arena.html',{timeout:20000});
   await page.waitForFunction(()=>crossOriginIsolated&&navigator.serviceWorker.controller?.scriptURL.endsWith('/teacher-arena/sw.js'));
@@ -40,15 +41,17 @@ async function run(browserType,origin,name){
   await page.waitForFunction(()=>rows.length===1&&document.querySelector('#status').textContent.includes('あなたの手番'),{},{timeout:65000});
   const deep=await page.evaluate(()=>JSON.parse(JSON.stringify(rows[0])));
   assert(deep.depth>8&&deep.depth<=12&&legal(initial()).some(a=>usi(a)===deep.move));
-  const context=page.context();
+  console.log('primary-online-presets',name,JSON.stringify({standard:first.depth,shallow:shallow.depth,deep:deep.depth}));
   const cached=await page.evaluate(async()=>{const names=await caches.keys();const key=names.find(n=>n.startsWith('gen-oh-fairy-primary-'));return key?(await (await caches.open(key)).keys()).map(r=>new URL(r.url).pathname.split('/').pop()):[];});
   for(const name of ['index.html','arena.html','stockfish.js','stockfish.wasm','stockfish.worker.js','teacher-client.js'])assert(cached.includes(name),'Missing cached asset: '+name);
   // WebKit's Playwright offline emulation failed at navigation in the previous run.
   // Both browsers are tested against a physically unavailable origin. Chromium
   // additionally uses browser offline emulation. Do not equate these conditions.
   await page.close();blockNetwork=true;blockedRequests=0;
+  assert.equal(context.pages().length,0);
   if(name==='chromium')await context.setOffline(true);
   const offlinePage=await context.newPage();
+  offlinePage.on('pageerror',e=>console.log('primary-page-error',name,String(e)));
   let offline,networkRequests;
   try{
    await offlinePage.goto(origin+prefix+'index.html',{waitUntil:'domcontentloaded',timeout:20000});

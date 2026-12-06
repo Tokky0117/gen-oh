@@ -265,3 +265,9 @@ WASM試験コードのMultiPV設定完了を検出する正規表現などに余
 [CI 47607775352](https://github.com/Tokky0117/gen-oh/actions/runs/47607775352/job/145950219949): 既存WASM、ネイティブ比較、静的公開比較版は成功。専用版はChromiumで深さ4/8・オフライン再読み込み・着手成功、WebKitではPlaywrightのsetOffline後page.reloadで内部エラー。原因は未確定、iPhoneオフライン成功とは扱わない。[結果](../research/results/fairy-primary-first-run.json)。公開CIは成功したが専用WASMは配布なし。
 
 修正: 既存SW制御下ではオフラインでの再登録を避けて対戦画面へ進む。キャッシュ名をビルド内容SHA-256で分離し更新衝突を防止。深さ12試験を追加。両ブラウザで配信元が接続を切断する状況を用意し、新規タブからキャッシュ済み入口→対戦→CPU着手を確認する。ChromiumはさらにPlaywrightのオフラインエミュレーションを使用、WebKitは配信元停止試験のみ（端末機内モードとは異なる）。追加コード構文確認済み、実ブラウザ再試験未確認。自作AIのコード・モデル変更なし、公開配布・main変更なし。
+
+## 専用版再試験のテスト環境修正（2026-12-06）
+
+[CI 47608058374](https://github.com/Tokky0117/gen-oh/actions/runs/47608058374)は従来のWASM・教師25局面比較・静的比較版まで成功。専用版のオフライン試験でChromium `browserContext.setOffline: Target page, context or browser has been closed`、WebKit `Please use browser.newContext()`。[結果](../research/results/fairy-primary-second-run.json)。`browser.newPage()` のページ所有contextを閉じたことが直接のテスト障害。明示的なcontextを生成し、ページ閉鎖後も維持するよう修正。オンライン深さ4/8/12の結果を別行で記録する。
+
+専用版の生成時のみ、旧試作の未使用自作探索・評価関数を除外。元のゲーム本体・自作AI資産は不変。生成に使うルール・SFEN・UI・専用Worker・接続コード・SW・ビルド手順・出典を独立したソース候補にまとめ、一時領域で生成HTMLをSHA-256照合する処理を追加。法的な対応ソースの完全性やGPL適用範囲は確定せず、候補を配布しない。構文、抽出済みルールの初期合法手30件、生成HTMLのスクリプト構文を確認。CI再試験は未確認。公開配布・main変更なし。

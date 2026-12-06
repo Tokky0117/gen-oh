@@ -37,3 +37,5 @@ GPLv3: 公開WASMの対応ソース・ビルド手順・ライセンス表示等
 D17: Fairy-Stockfish主エンジン採用。`stage-release.cjs PACKAGE SOURCE_ARCHIVE primary` で専用版を一時構築し、`primary-test.cjs MANIFEST OUTPUT` で探索深さ・オフライン再読み込みを試験。自作モデルなし、公開配布なし。CI結果待ち。
 
 専用版初回CIはChromium成功、WebKitのオフラインreloadで失敗（[結果](../results/fairy-primary-first-run.json)）。再試験は配信元停止＋新規タブ、Chromiumのみオフラインエミュレーション併用。実機未確認。
+
+再試験（47608058374）の失敗は自動試験のcontext寿命問題。明示contextへ修正、ソース候補から生成HTMLを再構築してSHA照合する処理を追加。新規CI未確認。

@@ -1,0 +1,18 @@
+{
+  "workflow": "https://github.com/Tokky0117/gen-oh/actions/runs/47608058374",
+  "job": 145951120149,
+  "conclusion": "failure",
+  "tests": {
+    "chromium": {
+      "pass": false,
+      "error": "browserContext.setOffline: Target page, context or browser has been closed"
+    },
+    "webkit": {
+      "pass": false,
+      "error": "Please use browser.newContext()"
+    }
+  },
+  "priorSteps": "All prior steps succeeded",
+  "diagnosis": "browser.newPage creates page-owned context that closes with page; use browser.newContext explicitly",
+  "actualIPhoneVerified": false
+}
