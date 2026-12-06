@@ -184,5 +184,5 @@ function recordPosition(history, state) {
     : { winner: 0, reason: 'repetition' };
 }
 
-module.exports = { initial, legal, advance, inCheck, hasLegal, usi, sfen, fromSfen, evaluator, search,
+module.exports = { initial, legal, advance, inCheck, hasLegal, usi, label: engine.label, sfen, fromSfen, evaluator, search,
   recordPosition, pawnDropMate, MATE };

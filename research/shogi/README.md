@@ -40,6 +40,29 @@ bench --search tactical --quiet-depth 2 --against-baseline --openings 4 --max-pl
 
 ## 思考時間と高速化の分離
 
+### 候補手と読み筋の取得
+
+```sh
+node research/shogi/analyze.cjs --model research/pretrain/models/1m.json \
+  --sfen 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1' \
+  --time-ms 2000 --lines 3
+```
+
+通常将棋の研究用API。最深の完了済み探索から上位候補、各候補の評価、考えた応手の列、探索深さをJSONで返す。指し手と読み筋にはUSI表記と画面表示用の日本語表記を付ける。点数は先手正、詰みは勝者と残り手数（双方の着手を1手ずつ数える）を返す。制限時間で探索が中断した場合は直前の完了結果を使う。候補手は指定した深さと時間内での探索順位。幻王の魔法を含む探索と対局画面への表示は別工程。
+
+### 固定局面での品質比較
+
+```sh
+node research/shogi/quality.cjs "$work/fairy-stockfish" \
+  research/pretrain/models/1m.json "$work/quality-1500.json"
+node research/shogi/quality.cjs "$work/fairy-stockfish" \
+  research/pretrain/models/1m.json "$work/quality-1500-sample2.json" 2
+```
+
+学習外64局面から機械的に選んだ重複のない24局面ずつの2組で、従来200ms、従来1500ms、新探索1500msを比較する。候補の順位表示用の複数候補探索はこの単独着手の比較に含めない。各方式が選んだ手に限定して教師の深さ8で再探索する。
+
+### 従来の思考時間試験
+
 100万局面ベンチマークで既に確保した学習外の通常将棋64局面を [固定データ](budget-positions.json) から読む。従来の探索と同じ候補・延長条件で、差分評価と同一局面の探索結果の再利用を個別に切り替える。各方式を50・200・500msで試す。探索結果を再利用するときは残り深さも一致させる。
 
 ```sh
