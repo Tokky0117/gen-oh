@@ -19,3 +19,5 @@ python3 research/fairy_eval.py /path/to/fairy-stockfish fixtures.json eval-repor
 このテストは評価器の安全な利用の入口であり、全特殊局面の適合や棋力を保証しない。
 測定時間はプロセス起動込みであり、iPhone上のWASM速度ではない。
 次段階: 評価尺度の校正、持続プロセスでの性能評価、特殊局面の検証拡大、単一スレッドWASM化とライセンス対応。
+
+[事前学習](pretrain/README.md)では静的評価と探索後評価を教師にして自作評価器を学習し、幻王側の2手探索で検証する。
