@@ -1,0 +1,496 @@
+{
+  "settings": {
+    "reference_depth": 8,
+    "thresholds_cp": [
+      200,
+      400,
+      800
+    ],
+    "adjudication": "fixed_depth_fresh_hash_sfen",
+    "score_direction": "sente_positive"
+  },
+  "teacher": {
+    "version": "Fairy-Stockfish 14 LB",
+    "nnue": false,
+    "threads": 1,
+    "hash_mib": 1,
+    "sha256": "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99"
+  },
+  "model": {
+    "label": "search",
+    "sha256": "8c712281dd8a8650bab8b2400bc893e9d13bfe31e535054993dc8d2e3fc22f44",
+    "dataset_positions": 100000,
+    "training_positions": 72583,
+    "dataset_sha256": "6d3165b28b210f512b48179fb73778a359f24d4eb797a00b8e66d67bcdda5ecb"
+  },
+  "benchmark_settings": {
+    "timeMs": 50,
+    "evalCount": 64,
+    "openings": 12,
+    "maxPlies": 256,
+    "referenceDepth": 8,
+    "maxDepth": 12,
+    "quietDepth": 1
+  },
+  "games_audited": 24,
+  "moves_audited": 986,
+  "summary": {
+    "custom": {
+      "moves": 487,
+      "numeric_pairs": 425,
+      "thresholds": [
+        {
+          "cp": 200,
+          "n": 172,
+          "rate": 0.4047,
+          "confirmed_same_root": 109,
+          "forced_mate_against": 1
+        },
+        {
+          "cp": 400,
+          "n": 110,
+          "rate": 0.2588,
+          "confirmed_same_root": 59,
+          "forced_mate_against": 1
+        },
+        {
+          "cp": 800,
+          "n": 38,
+          "rate": 0.0894,
+          "confirmed_same_root": 15,
+          "forced_mate_against": 1
+        }
+      ],
+      "new_mate_against": 18,
+      "missed_mate": 0,
+      "examples": [
+        {
+          "game": 19,
+          "ply": 45,
+          "actor": "custom",
+          "move": "7f7e",
+          "sfen": "lnsg1gsnl/6r2/p1ppkp1p1/1p2p3p/5+b3/P1P4PP/3PPPPG1/3S+bS2K/7NL b rgnl2p 45",
+          "teacher_before": {
+            "move": "4h3i",
+            "depth": 8,
+            "type": "cp",
+            "score": -3676
+          },
+          "teacher_after": {
+            "move": "R*3h",
+            "depth": 8,
+            "type": "cp",
+            "score": -7738
+          },
+          "teacher_forced": {
+            "move": "7f7e",
+            "depth": 8,
+            "type": "cp",
+            "score": -5584
+          },
+          "custom_static_before": -3000.7446179999997,
+          "custom_static_after": -4077.8152259999997,
+          "loss_cp": 4062,
+          "same_root_loss_cp": 1908,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "game": 3,
+          "ply": 31,
+          "actor": "custom",
+          "move": "3i2h",
+          "sfen": "lns1k1snl/4gg1b1/p1pppp1pp/6p2/9/P6P1/2PPPPPRP/5GS2/4+r1KNL b bgsnl2p 31",
+          "teacher_before": {
+            "move": "3h4i",
+            "depth": 8,
+            "type": "cp",
+            "score": -1968
+          },
+          "teacher_after": {
+            "move": "5i4h",
+            "depth": 8,
+            "type": "cp",
+            "score": -5846
+          },
+          "teacher_forced": {
+            "move": "3i2h",
+            "depth": 8,
+            "type": "mate",
+            "score": -10
+          },
+          "custom_static_before": -2974.6352450000004,
+          "custom_static_after": -3986.8178639999996,
+          "loss_cp": 3878,
+          "same_root_loss_cp": null,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "game": 22,
+          "ply": 24,
+          "actor": "custom",
+          "move": "P*2g",
+          "sfen": "ln1gk3l/2srgs1b1/p2p1pp2/1pp1p2Rp/9/PPP3P2/3PPP2P/1BGK5/LNS2GSNL w NPp 24",
+          "teacher_before": {
+            "move": "P*2a",
+            "depth": 8,
+            "type": "cp",
+            "score": 415
+          },
+          "teacher_after": {
+            "move": "2d2b+",
+            "depth": 8,
+            "type": "cp",
+            "score": 3453
+          },
+          "teacher_forced": {
+            "move": "P*2g",
+            "depth": 8,
+            "type": "cp",
+            "score": 3453
+          },
+          "custom_static_before": -489.1164489999997,
+          "custom_static_after": 425.4803769999995,
+          "loss_cp": 3038,
+          "same_root_loss_cp": 3038,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    },
+    "teacher": {
+      "moves": 499,
+      "numeric_pairs": 428,
+      "thresholds": [
+        {
+          "cp": 200,
+          "n": 76,
+          "rate": 0.1776,
+          "confirmed_same_root": 11,
+          "forced_mate_against": 0
+        },
+        {
+          "cp": 400,
+          "n": 38,
+          "rate": 0.0888,
+          "confirmed_same_root": 3,
+          "forced_mate_against": 0
+        },
+        {
+          "cp": 800,
+          "n": 4,
+          "rate": 0.0093,
+          "confirmed_same_root": 0,
+          "forced_mate_against": 0
+        }
+      ],
+      "new_mate_against": 0,
+      "missed_mate": 3,
+      "examples": [
+        {
+          "game": 13,
+          "ply": 42,
+          "actor": "teacher",
+          "move": "6i5h",
+          "sfen": "ln1g2kn1/2+P2sgbl/p1ppsp1p1/6p1p/9/P8/2PPPPPPP/3SGS2K/3+r3NL w Brgnl2p 42",
+          "teacher_before": {
+            "move": "6i5h",
+            "depth": 8,
+            "type": "cp",
+            "score": -3200
+          },
+          "teacher_after": {
+            "move": "6h5i",
+            "depth": 8,
+            "type": "cp",
+            "score": -2228
+          },
+          "teacher_forced": {
+            "move": "6i5h",
+            "depth": 8,
+            "type": "cp",
+            "score": -3200
+          },
+          "custom_static_before": -2595.825922,
+          "custom_static_after": -2470.5389769999997,
+          "loss_cp": 972,
+          "same_root_loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "game": 4,
+          "ply": 19,
+          "actor": "teacher",
+          "move": "3i2h",
+          "sfen": "lns1kg1+Rl/3rg4/pppppp2p/5bp2/9/9/PPPPPPP1P/1B2GG1+p1/LNS1K1SNL b SNP 19",
+          "teacher_before": {
+            "move": "S*3b",
+            "depth": 8,
+            "type": "cp",
+            "score": 1276
+          },
+          "teacher_after": {
+            "move": "5c5d",
+            "depth": 8,
+            "type": "cp",
+            "score": 389
+          },
+          "teacher_forced": {
+            "move": "3i2h",
+            "depth": 8,
+            "type": "cp",
+            "score": 1161
+          },
+          "custom_static_before": 1495.8326589999995,
+          "custom_static_after": 785.7801999999991,
+          "loss_cp": 887,
+          "same_root_loss_cp": 115,
+          "new_mate_against": false,
+          "missed_mate": false
+        },
+        {
+          "game": 3,
+          "ply": 30,
+          "actor": "teacher",
+          "move": "9i5i",
+          "sfen": "lns1k1snl/4gg1b1/p1pppp1pp/6p2/9/P6P1/2PPPPPRP/5GS2/+r3G1KNL w bsnl2p 30",
+          "teacher_before": {
+            "move": "9i5i",
+            "depth": 8,
+            "type": "cp",
+            "score": -2807
+          },
+          "teacher_after": {
+            "move": "3h4i",
+            "depth": 8,
+            "type": "cp",
+            "score": -1968
+          },
+          "teacher_forced": {
+            "move": "9i5i",
+            "depth": 8,
+            "type": "cp",
+            "score": -2807
+          },
+          "custom_static_before": -3071.7957400000005,
+          "custom_static_after": -2974.6352450000004,
+          "loss_cp": 839,
+          "same_root_loss_cp": 0,
+          "new_mate_against": false,
+          "missed_mate": false
+        }
+      ]
+    }
+  },
+  "first_confirmed_loss_400cp_by_game": [
+    {
+      "game": 1,
+      "ply": 17,
+      "move": "4g4f",
+      "sfen": "lns2gsnl/1r3k3/pppg1p2p/3pp1pp1/4b4/1P4P2/P1PPPPRPP/1B1S1S3/LN1GKG1NL b - 17",
+      "teacher_move": "5g5f",
+      "loss_cp": 425,
+      "same_root_loss_cp": 453
+    },
+    {
+      "game": 2,
+      "ply": 22,
+      "move": "2a3c",
+      "sfen": "ln4knl/1rgsg1sb1/p1pp1p+P2/1p2p2pp/9/1PP2P3/P2PP2PP/1B2G1R2/LNSGK1SNL w P 22",
+      "teacher_move": "3b3c",
+      "loss_cp": 469,
+      "same_root_loss_cp": 438
+    },
+    {
+      "game": 3,
+      "ply": 25,
+      "move": "N*6i",
+      "sfen": "lns1k1snl/4gg1b1/p1pppp1pp/6p2/9/P6P1/2PPPPPRP/4GGS2/L1+r2K1NL b Nbs2p 25",
+      "teacher_move": "N*5i",
+      "loss_cp": 977,
+      "same_root_loss_cp": 977
+    },
+    {
+      "game": 4,
+      "ply": 12,
+      "move": "P*2g",
+      "sfen": "lns1k1snl/1r2gg3/pppppp2p/5bpR1/9/9/PPPPPPP1P/1B2GG3/LNS1K1SNL w Pp 12",
+      "teacher_move": "3a3b",
+      "loss_cp": 615,
+      "same_root_loss_cp": 569
+    },
+    {
+      "game": 5,
+      "ply": 29,
+      "move": "8h1a+",
+      "sfen": "lns2g2l/1r2ksg2/pppppp1pp/6p2/5n3/P1P3P1P/1P1PPPRP1/1B1SGS2+b/LN1G2K2 b nl 29",
+      "teacher_move": "3g3h",
+      "loss_cp": 1107,
+      "same_root_loss_cp": 453
+    },
+    {
+      "game": 6,
+      "ply": 40,
+      "move": "9c9d",
+      "sfen": "ln5nl/k1s1gsgb1/p1prpppp1/3p4p/P1P3P2/1R6P/1P1PPP1P1/1B1SGS2L/LN1KG2N1 w P 40",
+      "teacher_move": "7b8c",
+      "loss_cp": 738,
+      "same_root_loss_cp": 574
+    },
+    {
+      "game": 7,
+      "ply": 59,
+      "move": "S*2b",
+      "sfen": "ln1r2kn1/4Pgs2/2p1gp1p1/pp1p2p2/9/P1P2P1P1/1P1P1RP1+l/1+b1SGS1+l1/LN1G1K3 b SNPb2p 59",
+      "teacher_move": "4i5i",
+      "loss_cp": 654,
+      "same_root_loss_cp": 415
+    },
+    {
+      "game": 8,
+      "ply": 32,
+      "move": "3c3d",
+      "sfen": "ln5nl/k1s1ggsb1/2prpppp1/Pp1p4p/2P1B4/4P2P1/1P1PSPP1P/4R1S2/LN2GGKNL w P 32",
+      "teacher_move": "9b8b",
+      "loss_cp": 769,
+      "same_root_loss_cp": 746
+    },
+    {
+      "game": 9,
+      "ply": 29,
+      "move": "7g7f",
+      "sfen": "1n1g3nl/lks1rgsb1/1ppp1p1p1/p3p1p2/9/P4P1Pp/1PPPPRP2/1BSGGS2K/LN5NL b p 29",
+      "teacher_move": "1h2g",
+      "loss_cp": 862,
+      "same_root_loss_cp": 892
+    },
+    {
+      "game": 11,
+      "ply": 43,
+      "move": "B*3c",
+      "sfen": "l1s1k1snl/3g2g2/p1npp2pp/2p3p2/8+r/P1n2p3/1P1PP1P2/2SGRS3/LNK1G4 b Bbl5p 43",
+      "teacher_move": "B*7g",
+      "loss_cp": 880,
+      "same_root_loss_cp": 933
+    },
+    {
+      "game": 12,
+      "ply": 26,
+      "move": "B*7g",
+      "sfen": "l2k3nl/1s1g1sgb1/pp1pp1pp1/2p2p3/3P4p/1NP2P3/PP2P1PP1/3KRS3/LNSG1G1NL w Rbp 26",
+      "teacher_move": "4b5a",
+      "loss_cp": 623,
+      "same_root_loss_cp": 523
+    },
+    {
+      "game": 13,
+      "ply": 39,
+      "move": "5i6i",
+      "sfen": "ln1g2kn1/1+P3sgbl/p1ppsp1p1/6p1p/9/P8/2PPPPPPP/3SGS2K/+r2+bR2NL b gnl2p 39",
+      "teacher_move": "5i3i",
+      "loss_cp": 516,
+      "same_root_loss_cp": 485
+    },
+    {
+      "game": 14,
+      "ply": 52,
+      "move": "4e5g+",
+      "sfen": "+L6n1/1k1sgs2l/2p1pp1p1/1p1pb1p1p/2B1Pn3/2P3P1P/1PSP1P1P1/4GSR2/4G1KNL w RNLPgp 52",
+      "teacher_move": "5d7b",
+      "loss_cp": 1354,
+      "same_root_loss_cp": 1169
+    },
+    {
+      "game": 15,
+      "ply": 39,
+      "move": "4e5c+",
+      "sfen": "lnk3rn1/2sggs3/pppp1p1p1/4pbp2/5N3/P4SPP1/1PPPPP2+l/1B1SG4/LN1G1R1K1 b Plp 39",
+      "teacher_move": "2i3h",
+      "loss_cp": 1066,
+      "same_root_loss_cp": 462
+    },
+    {
+      "game": 16,
+      "ply": 44,
+      "move": "8e7g+",
+      "sfen": "l2s3n1/k2rgsgbl/2+Sppppp1/P1p5p/1n4P2/2P1P4/1P1P1PSPP/1B2G2R1/1N2G1K1L w L2Pn 44",
+      "teacher_move": "9b8a",
+      "loss_cp": 774,
+      "same_root_loss_cp": 686
+    },
+    {
+      "game": 17,
+      "ply": 27,
+      "move": "7g6e",
+      "sfen": "l1sgk2n1/2r2sgbl/p1np1p1pp/1p2p1p2/9/2p1PP1P1/PPNP2PRP/1B1SGSGK1/L6NL b p 27",
+      "teacher_move": "2f2e",
+      "loss_cp": 854,
+      "same_root_loss_cp": 685
+    },
+    {
+      "game": 18,
+      "ply": 30,
+      "move": "7c6c",
+      "sfen": "ln1k1gbn1/3sgs2+R/p1r1ppp2/1ppB4p/9/2P1PP3/PP1P2P1P/3S2G2/LN1G1KSNL w L3P 30",
+      "teacher_move": "5b6c",
+      "loss_cp": 801,
+      "same_root_loss_cp": 462
+    },
+    {
+      "game": 19,
+      "ply": 35,
+      "move": "2h1h",
+      "sfen": "lnsg1gsnl/6r2/p1ppkp1p1/1p2p3p/5+bn2/P1P4P1/1+b1PPPPRP/3SGSGK1/7NL b l2p 35",
+      "teacher_move": "3g3f",
+      "loss_cp": 476,
+      "same_root_loss_cp": 876
+    },
+    {
+      "game": 20,
+      "ply": 12,
+      "move": "3c7g+",
+      "sfen": "lnsg1gsnl/1r2k4/pppp1pbpp/4p4/9/2P6/PPNPPPPPP/2G3GR1/L1S1K1SNL w Pb 12",
+      "teacher_move": "B*6d",
+      "loss_cp": 492,
+      "same_root_loss_cp": 454
+    },
+    {
+      "game": 21,
+      "ply": 15,
+      "move": "3i4h",
+      "sfen": "lnsgk1s1l/1r2g2b1/p2p1pppn/2p1p3p/1p7/1P4P2/P1PPPP1PP/1BGKR4/LNS2GSNL b - 15",
+      "teacher_move": "8f8e",
+      "loss_cp": 615,
+      "same_root_loss_cp": 400
+    },
+    {
+      "game": 22,
+      "ply": 18,
+      "move": "8b6b",
+      "sfen": "lnsgk3l/1r2gs1b1/p2p1ppp1/1pp1p3p/7n1/PPP3PP1/3PPP2P/1BGK3R1/LNS2GSNL w - 18",
+      "teacher_move": "8d8e",
+      "loss_cp": 553,
+      "same_root_loss_cp": 430
+    },
+    {
+      "game": 23,
+      "ply": 19,
+      "move": "4f7c+",
+      "sfen": "lnsgk2nl/4rg1s1/1ppppp1pp/p5p2/9/2P2BPP1/P1+bPPP2P/3R1G3/L1SGK1SNL b np 19",
+      "teacher_move": "6i7h",
+      "loss_cp": 715,
+      "same_root_loss_cp": 454
+    },
+    {
+      "game": 24,
+      "ply": 24,
+      "move": "6d3g+",
+      "sfen": "lng2k1nl/3srg1s1/1+Bpppp1p1/p2b2p1p/P8/2P3PP1/1P1PPPN1P/3R1GS2/LNSGK3L w P 24",
+      "teacher_move": "9d9e",
+      "loss_cp": 508,
+      "same_root_loss_cp": 493
+    }
+  ]
+}
