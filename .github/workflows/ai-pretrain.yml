@@ -1,0 +1,81 @@
+name: GEN-OH AI pretraining (1M)
+on:
+  push:
+    branches: [develop]
+    paths: ['.github/workflows/ai-pretrain.yml']
+
+concurrency:
+  group: gen-oh-pretrain-1m
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Set up the pinned research engine
+        run: |
+          mkdir -p "$RUNNER_TEMP/pretrain" report
+          curl -fL --retry 2 -o "$RUNNER_TEMP/pretrain/fairy-stockfish" https://github.com/fairy-stockfish/Fairy-Stockfish/releases/download/fairy_sf_14/fairy-stockfish-largeboard_x86-64
+          echo "41b8b4d539adfd9924929ee4a948d1a37dd1e9beaa535a811cb5e7fee9e4cb99  $RUNNER_TEMP/pretrain/fairy-stockfish" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/pretrain/fairy-stockfish"
+          python -m pip install numpy==2.3.5
+      - name: Generate and check the one-million-position dataset
+        run: |
+          work="$RUNNER_TEMP/pretrain"
+          node research/pretrain/positions.cjs 1000000 "$work/positions.jsonl" "$(nproc)"
+          head -100000 "$work/positions.jsonl" > "$work/prefix.jsonl"
+          (cd "$work" && sha256sum -c "$GITHUB_WORKSPACE/research/pretrain/positions-100k.sha256")
+      - name: Label, fit and test both evaluators
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          work="$RUNNER_TEMP/pretrain"
+          python research/pretrain/label.py "$work/fairy-stockfish" "$work/positions.jsonl" "$work/cache" "$work/labels.jsonl" --count 1000000 --workers "$(nproc)"
+          python research/pretrain/train.py "$work/labels.jsonl" report/1m.json report/pretrain-1m.json "$work/fairy-stockfish"
+          node research/pretrain/probe.cjs "$work/labels.jsonl" report/1m.json report/pretrain-1m.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gen-oh-pretrain-1m
+          path: report/
+          if-no-files-found: error
+          retention-days: 7
+
+  save:
+    needs: train
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: gen-oh-pretrain-1m
+          path: report
+      - name: Save the verified research results on develop
+        run: |
+          git diff --quiet "$GITHUB_SHA" HEAD -- index.html research/pretrain .github/workflows/ai-pretrain.yml
+          cp report/1m.json research/pretrain/models/1m.json
+          cp report/pretrain-1m.json research/results/pretrain-1m.json
+          python3 research/pretrain/record_1m.py
+          git add research/pretrain/models/1m.json research/results/pretrain-1m.json research/pretrain/README.md docs/RESEARCH_LOG.md docs/ROADMAP.md CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record GEN-OH one-million-position pretraining'
+          git push origin HEAD:develop

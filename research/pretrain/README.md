@@ -26,5 +26,7 @@ node research/pretrain/probe.cjs "$work/labels-$count.jsonl" "$work/model-$count
 
 再開時は同一ブロックを利用するため、1つの作業ディレクトリで段階を順に実行する。局面数は教師に提示した盤面数で、両ラベルが揃う学習件数は集計を参照。学習済みパラメータと集計を Git に保存する。
 
+100万局面は [GitHub Actions](https://github.com/Tokky0117/gen-oh/actions/workflows/ai-pretrain.yml) でも実行する。生成データの先頭10万局面を記録済みのSHA-256と照合する。成功時はモデルと集計を `develop` にコミットする。
+
 - 1万局面の[モデル](models/10k.json)と[実測結果](../results/pretrain-10k.json)
 - 10万局面の[モデル](models/100k.json)と[実測結果](../results/pretrain-100k.json)
