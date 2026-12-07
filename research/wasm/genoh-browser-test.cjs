@@ -145,6 +145,19 @@ async function run(browserType,origin,name){
   await page.click('#endTab');await page.click('#restart');await page.selectOption('#depth','4');await page.click('#startMatch');
   assert.equal(await page.evaluate(()=>rules.depth),4);
   const normalRegression=await exerciseTurns(page,'normal');
+  await page.selectOption('#mode','chess');await page.selectOption('#depth','4');
+  assert(await page.evaluate(()=>mode==='chess'&&acts.length===20&&board.children.length===64&&$('magic').hidden&&$('settings').hidden&&document.querySelectorAll('.hands').length===0));
+  await page.click('#startMatch');
+  for(let turn=0;turn<3;turn++){
+   const before=await page.evaluate(()=>({count:records.length,a:acts.find(a=>a.kind==='move'&&!a.promotion)}));
+   await page.locator('#board button').nth(before.a.src).click();await page.locator('#board button').nth(before.a.dst).click();
+   await page.waitForFunction(n=>records.length>=n+2||ended!==null||$('status').textContent.includes('エラー'),before.count,{timeout:90000});
+   const check=await page.evaluate(()=>({count:records.length,status:$('status').textContent,mode:decision?.mode,eval:decision?.positionEvaluation,engine:fairy?.variant}));
+   assert.equal(check.count,before.count+2,check.status);assert.equal(check.mode,'chess');assert.equal(check.engine,'chess');assert(check.eval.before&&check.eval.after,JSON.stringify(check.eval));
+  }
+  await page.click('#undo');assert(await page.evaluate(()=>records.length===4&&s.turn===1));
+  await page.click('#endTab');await page.click('#restart');await page.selectOption('#mode','normal');assert(await page.evaluate(()=>acts.length===30&&board.children.length===81));
+
   await move(page);
   await page.click('#endTab');await page.click('#restart');await page.selectOption('#mode','genoh');
   await page.waitForFunction(()=>mode==='genoh'&&records.length===0&&rules.max>0&&!document.querySelector('#magic').hidden);

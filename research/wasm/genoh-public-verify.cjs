@@ -40,7 +40,13 @@ async function smoke(type,name){
   await page.waitForFunction(()=>records.length===2||document.querySelector('#status').textContent.includes('エラー'),undefined,{timeout:90000});
   const result=await page.evaluate(()=>({count:records.length,engine:decision?.engine,status:document.querySelector('#status').textContent,isolated:crossOriginIsolated}));
   assert.equal(result.count,2,result.status);assert(result.engine?.includes('Fairy-Stockfish'));assert.deepEqual(errors,[]);
-  report.browsers[name]={pass:true,...result};await context.close();
+  await page.on('dialog',d=>d.accept());await page.click('#endTab');await page.click('#restart');await page.selectOption('#mode','chess');await page.selectOption('#depth','4');await page.click('#startMatch');
+  assert.equal(await page.locator('#board button').count(),64);
+  await page.locator('#board button').nth(52).click();await page.locator('#board button').nth(36).click();
+  await page.waitForFunction(()=>records.length===2||$('status').textContent.includes('エラー'),undefined,{timeout:90000});
+  const chess=await page.evaluate(()=>({count:records.length,mode:decision?.mode,variant:fairy?.variant,status:$('status').textContent}));
+  assert.equal(chess.count,2,chess.status);assert.equal(chess.mode,'chess');assert.equal(chess.variant,'chess');assert.deepEqual(errors,[]);
+  report.browsers[name]={pass:true,...result,chess};await context.close();
  }catch(e){report.browsers[name]={pass:false,error:String(e),pageErrors:errors};throw e;}finally{await browser.close();}
 }
 (async()=>{

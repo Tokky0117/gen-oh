@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const sha=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 function buildPackage(dir,pkg,source,dest,fromSource=false){
  const {build}=require(path.resolve(dir,'genoh-build.cjs'));
- const inputs=Object.fromEntries(['template','serializer','strategy','bridge'].map(k=>[k,fs.readFileSync(path.join(dir,k+'.txt'),'utf8')]));
+ const inputs=Object.fromEntries(['template','serializer','strategy','bridge','chess'].map(k=>[k,fs.readFileSync(path.join(dir,k+'.txt'),'utf8')]));
  const p=JSON.parse(fs.readFileSync(path.join(dir,'package-provenance.json'),'utf8'));
  assert.equal(JSON.parse(fs.readFileSync(path.join(pkg,'package.json'),'utf8')).version,p.wasmVersion);
  assert.equal(sha(source),p.sourceSha256,'Unexpected upstream source archive');

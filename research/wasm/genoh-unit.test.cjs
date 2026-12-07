@@ -5,6 +5,17 @@ const html=build();assert.match(html,/id="appVersion">v\d+\.\d+\.\d+ TEST/);asse
 vm.createContext(sandbox);
 for(const m of html.matchAll(/<script(?: id="engine")?>([\s\S]*?)<\/script>/g)){if(m[1].includes("const E=Shogi,$="))continue;vm.runInContext(m[1],sandbox);}
 const E=sandbox.Shogi,G=sandbox.GenOhFairy,sfen=vm.runInContext('sfen',sandbox);
+const C=sandbox.ChessRules;
+const perft=(s,n)=>n===0?1:C.legal(s).reduce((sum,a)=>sum+perft(C.apply(s,a),n-1),0);
+assert.equal(perft(C.initial(),1),20);assert.equal(perft(C.initial(),2),400);assert.equal(perft(C.initial(),3),8902);
+const castle=C.fromFen('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');assert.equal(C.legal(castle).filter(a=>a.flag==='castle').length,2);
+const castled=C.apply(castle,C.legal(castle).find(a=>C.uci(a)==='e1g1'));assert.equal(castled.board[62],8);assert.equal(castled.board[61],4);assert.equal(castled.castling,12);
+const ep=C.fromFen('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2');const epa=C.legal(ep).find(a=>C.uci(a)==='e5d6');assert.equal(epa.flag,'ep');assert.equal(C.apply(ep,epa).board[27],0);
+const pinned=C.fromFen('k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 2');assert(!C.legal(pinned).some(a=>a.flag==='ep'));
+const promo=C.fromFen('4k3/P7/8/8/8/8/8/4K3 w - - 0 1');assert.equal(C.legal(promo).filter(a=>a.promotion).length,4);
+for(const [fen,reason] of [['7k/6Q1/6K1/8/8/8/8/8 b - - 0 1','checkmate'],['7k/5Q2/6K1/8/8/8/8/8 b - - 0 1','stalemate'],['4k3/8/8/8/8/8/8/4K3 w - - 0 1','insufficient-material'],['4k3/8/8/8/8/8/8/R3K3 w - - 100 51','50-move-auto']]){const s=C.fromFen(fen);assert.equal(C.status(s,[s]).reason,reason);}
+assert.equal(C.status(C.initial(),[C.initial(),C.initial(),C.initial()]).reason,'threefold-auto');
+console.log('chess perft and special rules passed');
 const normal={...E.DEFAULT,max:0,initial:0,recovery:0,cost:1,mpValue:0,depth:4},genoh={...E.DEFAULT,initial:40,depth:4};
 const state=E.initial(normal);
 assert.equal(E.DEFAULT.max,100);assert.equal(E.DEFAULT.recovery,3);assert.equal(E.DEFAULT.cost,40);assert.equal(E.DEFAULT.initial,0);assert.equal(E.DEFAULT.mpValue,4);
